@@ -1,0 +1,7 @@
+---
+deployment:
+  tasks:
+    - export APPPATH=/home/ghxfnbzu/pansgol
+    - export PUBPATH=/home/ghxfnbzu/public_html
+    - /bin/cp -R app config resources routes $APPPATH/
+    - /bin/cp -f public/sw.js public/icon.svg public/manifest.webmanifest public/robots.txt $PUBPATH/
