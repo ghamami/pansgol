@@ -5,7 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>pansgol | سالن مطالعاتی گلستان</title>
 <meta name="description" content="پنل حضور و غیاب، گزارش هفتگی، اطلاعیه‌ها و ثبت فیش شهریه سالن مطالعاتی گلستان.">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2e8b68">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1f5c45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="گلستان">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -67,7 +75,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
  <h2 class="text-lg font-bold shrink-0">چطور کار می‌کند؟</h2>
  <template x-for="(x,i) in [['ثبت ورود','مراقب، ساعت ورود فرزندتان را ثبت می‌کند.'],['پیامک فوری','خبر ورود و خروج به شماره‌ی والدین فرستاده می‌شود.'],['همراهی لحظه‌ای','در پنل می‌بینید الان وقت چیست و فعالیت بعدی کدام است.'],['گزارش هفتگی','روزها و ساعت‌های حضور هر هفته را یک‌جا می‌بینید.']]"><div class="card reveal p-4 flex gap-3 shrink-0"><b class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white" style="background:var(--deep)" x-text="fa(i+1)"></b><div><b x-text="x[0]"></b><p class="m text-xs leading-6" x-text="x[1]"></p></div></div></template>
  <div class="grid grid-cols-2 gap-3 shrink-0"><template x-for="x in [['🗓️','برنامه‌ی اتاق'],['📣','اطلاعیه‌ها'],['💳','ثبت فیش شهریه'],['👤','مراقب حاضر']]"><div class="card reveal p-4 text-center"><div class="text-2xl" x-text="x[0]"></div><small x-text="x[1]"></small></div></template></div>
-  <footer class="rounded-3xl p-5 text-white text-center shrink-0 grid gap-2" style="background:#1f5c45">
+ <footer class="rounded-3xl p-5 text-white text-center shrink-0 grid gap-2" style="background:#1f5c45">
   <b>سالن مطالعاتی گلستان</b>
   <a href="tel:09188696757" dir="ltr">09188696757</a>
   <small>هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷</small>
@@ -89,7 +97,6 @@ textarea:focus{outline:0;border-color:var(--deep)}
    <button @click="pw='';err='';modal='who'">ورود مدیریت</button>
   </div>
  </footer>
-
 </section>
 </template>
 
@@ -312,6 +319,18 @@ textarea:focus{outline:0;border-color:var(--deep)}
 </div>
 </template>
 </div>
+<div x-show="showInstallBanner()" x-transition class="fixed bottom-3 inset-x-3 z-50 max-w-sm mx-auto rounded-2xl p-3 text-white flex items-center gap-3 shadow-2xl" style="background:#1f5c45;border:1px solid #ffffff2e">
+ <img src="/icon-192.png" alt="گلستان" class="w-11 h-11 rounded-xl shrink-0">
+ <div class="flex-1 min-w-0 leading-5">
+  <b class="text-xs block truncate">نصب اپلیکیشن پانسیون گلستان</b>
+  <small class="text-[11px] opacity-90 block" x-show="isIOS">برای نصب، دکمه Share و بعد Add to Home Screen را بزنید.</small>
+  <small class="text-[11px] opacity-90 block" x-show="!isIOS&&installHint">از منوی مرورگر گزینه‌ی Install app یا Add to Home screen را بزنید.</small>
+  <small class="text-[11px] opacity-90 block" x-show="!isIOS&&!installHint&&deferredPrompt">دسترسی سریع و تمام‌صفحه روی موبایل</small>
+  <small class="text-[11px] opacity-90 block" x-show="!isIOS&&!installHint&&!deferredPrompt">برای دسترسی سریع‌تر، اپ را روی گوشی نصب کنید.</small>
+ </div>
+ <button class="rounded-xl px-3 py-2 text-xs font-bold shrink-0" style="background:#fff;color:#1f5c45" x-show="!isIOS" @click="triggerInstall()">نصب اپلیکیشن</button>
+ <button class="rounded-full w-7 h-7 flex items-center justify-center text-base leading-none shrink-0" style="background:#ffffff24" aria-label="بستن" @click="pwaDismissed=true">×</button>
+</div>
 </main>
 <script>
 const HIST=`<div class="h-full flex flex-col gap-3">
@@ -356,7 +375,7 @@ function app(){
   sup:[['رضا قره‌تپه','09397791191','۷ تا ۱۷'],['باربد عربی','09923367500','۱۷ به بعد']],
   win:[[465,495],[600,630],[810,840],[885,900],[960,975],[1090,1110],[1215,1230],[1320,1320]],
   titles:{shifts:'ساعت شیفت مراقب‌ها',news:'اطلاعیه‌ها',newsNew:'اطلاعیه‌ی جدید',missing:'خروج ثبت نشده',today:'تردد امروز',login:'ورود والدین',rec:'ثبت تردد',hist:'سابقه‌ی تردد',fix:'جزئیات روز',hset:'تنظیمات',who:'ورود مراقب',pay:'شهریه',notes:'یادداشت مدیر',edit:'تنظیمات دانش‌آموز',late:'هنوز نیامده‌اند',plan:'برنامه‌ی امروز',call:'تماس',rules:'قوانین و حریم خصوصی'},
-  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,
+  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
 
   uid(){return 'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)},
   tehran(){const[h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).split(':');return h*60+ +m},
@@ -371,9 +390,32 @@ function app(){
    return true;
   },
 
+  detectPwa(){
+   const ua=navigator.userAgent||'';
+   this.isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+   this.isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   this.isMobile=this.isIOS||/Android|Mobile/i.test(ua)||window.matchMedia('(max-width: 768px)').matches;
+  },
+  showInstallBanner(){
+   return !this.isStandalone&&!this.pwaDismissed&&this.isMobile;
+  },
+  async triggerInstall(){
+   if(this.deferredPrompt){
+    this.deferredPrompt.prompt();
+    try{const res=await this.deferredPrompt.userChoice;if(res?.outcome==='accepted')this.pwaDismissed=true}catch(e){}
+    this.deferredPrompt=null;
+    this.installHint=false;
+   }else{
+    this.installHint=true;
+   }
+  },
   async init(){
    this.clock=this.tehran();
-   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+   this.detectPwa();
+   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();this.deferredPrompt=e;this.installHint=false});
+   window.addEventListener('appinstalled',()=>{this.isStandalone=true;this.deferredPrompt=null;this.pwaDismissed=true});
+   window.matchMedia('(display-mode: standalone)').addEventListener?.('change',e=>{if(e.matches)this.isStandalone=true});
+   if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
    setInterval(()=>this.sync(),1500);
    setInterval(()=>{
     this.clock=this.tehran();

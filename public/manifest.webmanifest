@@ -1,1 +1,35 @@
-{"name":"pansgol","short_name":"pansgol","start_url":"./","display":"standalone","background_color":"#f8fbf9","theme_color":"#2e8b68","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "id": "/",
+  "name": "پانسیون گلستان",
+  "short_name": "گلستان",
+  "description": "سامانه حضور و غیاب، گزارش هفتگی، اطلاعیه‌ها و ثبت فیش شهریه سالن مطالعاتی گلستان.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa",
+  "theme_color": "#1f5c45",
+  "background_color": "#1f5c45",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

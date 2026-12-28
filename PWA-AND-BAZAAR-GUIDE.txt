@@ -1,0 +1,42 @@
+پانسیون گلستان — راهنمای نصب PWA و انتشار در کافه‌بازار (TWA)
+
+۱) نصب فایل‌ها در پروژه و استقرار روی هاست
+1. محتوای این zip را در ریشه‌ی پروژه‌ی محلی pansgol کپی کنید تا فایل‌های زیر جایگزین/اضافه شوند:
+   - public/favicon.ico
+   - public/favicon-32x32.png
+   - public/apple-touch-icon.png
+   - public/icon-192.png
+   - public/icon-512.png
+   - public/icon-maskable-512.png
+   - public/manifest.webmanifest
+   - public/sw.js
+   - public/.well-known/assetlinks.json.example
+   - resources/app.html
+   - .cpanel.yml
+2. تغییرات را روی گیت‌هاب commit و push کنید.
+3. در cPanel > Git Version Control دکمه‌ی Deploy HEAD Commit را بزنید.
+   (نکته: اگر در اولین دفعه فایل‌های آیکون در public_html دیده نشدند، یک‌بار به‌صورت دستی از pansgol/public/ به public_html/ کپی کنید؛ .cpanel.yml جدید هیچ‌وقت به index.php، .env، vendor یا storage دست نمی‌زند.)
+4. در مرورگر بررسی کنید که آدرس‌های زیر بدون خطا باز شوند:
+   - https://pansgol.ir/manifest.webmanifest
+   - https://pansgol.ir/icon-192.png
+   - https://pansgol.ir/icon-512.png
+   - https://pansgol.ir/icon-maskable-512.png
+   - https://pansgol.ir/sw.js
+
+۲) ساخت فایل APK اندروید با PWABuilder
+1. به سایت https://www.pwabuilder.com بروید و آدرس https://pansgol.ir/ را وارد کنید.
+2. بعد از بررسی، روی Package For Stores > Android کلیک کنید.
+3. نام بسته (Package ID) را مثلاً ir.pansgol.twa بگذارید و نام برنامه را «پانسیون گلستان» وارد کنید.
+4. فایل زیپ دانلودشده را باز کنید؛ داخل آن فایل APK و همچنین فایل assetlinks.json (حاوی SHA-256 fingerprint) قرار دارد.
+5. فایل public/.well-known/assetlinks.json.example را به نام public/.well-known/assetlinks.json ذخیره کنید و package_name و sha256_cert_fingerprints را با مقدار دقیق خروجی PWABuilder جایگزین کنید.
+6. فایل assetlinks.json را commit/push و در cPanel دیپلوی کنید و مطمئن شوید آدرس زیر باز می‌شود:
+   https://pansgol.ir/.well-known/assetlinks.json
+   با این کار نوار آدرس مرورگر در اپلیکیشن اندروید کاملاً حذف می‌شود (حالت تمام‌صفحه TWA).
+
+۳) آماده‌سازی برای انتشار در کافه‌بازار
+- داشتن حساب توسعه‌دهنده در پنل پیشخان کافه‌بازار (pishkhan.cafebazaar.ir).
+- فایل APK یا AAB امضاشده (فایل keystore خروجی PWABuilder را جای امن نگهداری کنید؛ برای آپدیت‌های بعدی ضروری است).
+- آیکون ۵۱۲×۵۱۲ (همان public/icon-512.png) و چند اسکرین‌شات تمیز از صفحه‌ی اصلی، ورود، داشبورد والدین و تاریخچه.
+- یک شماره‌ی تست (و توضیح نحوهٔ دریافت کد OTP) در بخش توضیحات داوری تا کارشناسان کافه‌بازار بتوانند وارد پنل شوند.
+- لینک قوانین و حریم خصوصی (دکمه‌ی «قوانین و حریم خصوصی» در فوتر سایت).
+- قبل از تأیید نهایی اینماد/کافه‌بازار، نشانی کامل خیابان و در صورت نیاز ایمیل پشتیبانی را در فوتر resources/app.html تکمیل کنید.

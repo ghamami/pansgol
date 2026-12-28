@@ -1,7 +1,16 @@
 ---
 deployment:
   tasks:
-    - export APPPATH=/home/ghxfnbzu/pansgol
-    - export PUBPATH=/home/ghxfnbzu/public_html
-    - /bin/cp -R app config resources routes $APPPATH/
-    - /bin/cp -f public/sw.js public/icon.svg public/manifest.webmanifest public/robots.txt $PUBPATH/
+    - export APP_DIR=/home/ghxfnbzu/pansgol
+    - export DOCROOT=/home/ghxfnbzu/public_html
+    - /bin/mkdir -p $DOCROOT/.well-known
+    - /bin/cp -f $APP_DIR/public/favicon.ico $DOCROOT/favicon.ico
+    - /bin/cp -f $APP_DIR/public/favicon-32x32.png $DOCROOT/favicon-32x32.png
+    - /bin/cp -f $APP_DIR/public/apple-touch-icon.png $DOCROOT/apple-touch-icon.png
+    - /bin/cp -f $APP_DIR/public/icon-192.png $DOCROOT/icon-192.png
+    - /bin/cp -f $APP_DIR/public/icon-512.png $DOCROOT/icon-512.png
+    - /bin/cp -f $APP_DIR/public/icon-maskable-512.png $DOCROOT/icon-maskable-512.png
+    - /bin/cp -f $APP_DIR/public/manifest.webmanifest $DOCROOT/manifest.webmanifest
+    - /bin/cp -f $APP_DIR/public/sw.js $DOCROOT/sw.js
+    - /bin/bash -c 'if [ -f "$APP_DIR/public/.well-known/assetlinks.json" ]; then cp -f "$APP_DIR/public/.well-known/assetlinks.json" "$DOCROOT/.well-known/assetlinks.json"; fi'
+    - /bin/bash -c 'cd "$APP_DIR" && /usr/local/bin/ea-php84 artisan config:cache'
