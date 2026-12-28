@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pansgol | سالن مطالعاتی گلستان</title>
+<meta name="description" content="پنل حضور و غیاب، گزارش هفتگی، اطلاعیه‌ها و ثبت فیش شهریه سالن مطالعاتی گلستان.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2e8b68">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:light;--bg:#f8fbf9;--card:#fff;--ink:#163328;--mute:#6f857b;--deep:#2e8b68;--gold:#2e8b68;--soft:#eaf3ee;--bad:#c65a4a;--sh:0 1px 2px #1633280a,0 16px 32px -18px #1d6b4e55;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;overflow:hidden}
+body{font-family:Vazirmatn,Tahoma,sans-serif;font-weight:300;background:radial-gradient(70% 40% at 100% 0,#d5ede0,transparent),radial-gradient(60% 40% at 0 100%,#e0f1e8,transparent),#f8fbf9;color:var(--ink);-webkit-tap-highlight-color:transparent}
+b,h1{font-weight:800}
+.card{background:linear-gradient(145deg,#ffffffee,#ffffffb8);border:1px solid #fff;border-radius:1.5rem;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--sh)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;text-align:right;padding:.6rem .9rem;background:linear-gradient(145deg,#ffffffee,#ffffffb8);border:1px solid #fff;border-radius:1.1rem;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--sh);flex-shrink:0}
+.list{display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 16px;scrollbar-width:none}
+.btn{background:linear-gradient(180deg,#3a9d77,#277a5b);color:#fff;border-radius:1rem;padding:.65rem .9rem;font-weight:500;transition:transform .15s;box-shadow:inset 0 1px 0 #ffffff4d,0 10px 22px -12px #1d6b4ecc}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.65}
+.alt{background:#ffffffd9;color:var(--ink);border:1px solid #dcebe3;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 20px -14px #1d6b4e99}
+.seg{display:flex;gap:2px;background:var(--soft);border-radius:1.1rem;padding:4px}
+.seg button{flex:1;border-radius:.85rem;padding:.4rem 0;color:var(--mute)}
+.seg .on{background:var(--deep);color:#fff;box-shadow:var(--sh);font-weight:800}
+.m{color:var(--mute)}
+input,select{background:var(--soft);border:0;border-radius:.9rem;padding:.55rem .7rem;width:100%;min-width:0}
+input:not([type=checkbox]),select{background:#fff;border:1.5px solid #cfe2d8;box-shadow:0 4px 12px -8px #1d6b4e66;min-height:2.9rem;font-size:16px;color:var(--ink)}
+input:not([type=checkbox]):focus,select:focus{outline:0;border-color:var(--deep);box-shadow:0 0 0 4px #2e8b6826}
+input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--deep)}
+.hold{position:relative;overflow:hidden;user-select:none;touch-action:none;-webkit-touch-callout:none}
+.hold:after{content:'';position:absolute;inset:0;background:#8886;transform:scaleX(0);transform-origin:right;transition:transform .2s;pointer-events:none}
+.hold.on:after{transform:scaleX(1);transition:transform 1.1s linear}
+.sheet{animation:up .42s cubic-bezier(.2,.9,.25,1.08);background:#f8fbf9;border-radius:2rem 2rem 1.5rem 1.5rem;box-shadow:0 -20px 50px -20px #0b2d1f66;max-height:92dvh;overflow-y:auto;gap:.9rem}
+.sheet label{display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:0;font-size:.75rem;color:var(--mute)}
+.sheet label.flex{flex-direction:row;align-items:center;background:#fff;border:1.5px solid #cfe2d8;border-radius:.9rem;padding:.7rem;font-size:.875rem;color:var(--ink)}
+@keyframes up{from{transform:translateY(100%)}}
+.in{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[x-cloak]{display:none!important}
+textarea{width:100%;background:#fff;border:1.5px solid #cfe2d8;border-radius:.9rem;padding:.6rem;font-size:16px;color:var(--ink);resize:none}
+textarea:focus{outline:0;border-color:var(--deep)}
+.row.noted{border-color:#e2b04a;background:#fff8e8}
+.scroll{overflow-y:auto;scrollbar-width:none;scroll-behavior:smooth}
+.orb{animation:spin 24s linear infinite;border:1.5px dashed #2e8b6866;border-radius:999px;position:absolute}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@supports (animation-timeline:view()){.reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+</style>
+</head>
+<body>
+<main x-data="app()" x-cloak class="h-full max-w-sm mx-auto flex flex-col gap-3 p-4 text-sm">
+
+<template x-if="view=='home'">
+<section class="scroll flex-1 min-h-0 flex flex-col gap-6">
+ <header class="card sticky top-0 z-10 flex justify-between items-center p-3 shrink-0"><b class="text-xl" style="color:var(--deep)" dir="ltr">pansgol</b><button class="btn !py-1.5 text-xs" @click="step=1;err='';modal='login'">ورود والدین</button></header>
+ <div class="relative h-56 shrink-0 flex items-center justify-center">
+  <div class="orb w-52 h-52"></div><div class="orb w-36 h-36" style="animation-direction:reverse"></div>
+  <div class="card w-24 h-24 !rounded-full flex items-center justify-center text-4xl float">🌿</div>
+  <span class="card float absolute top-3 right-2 px-3 py-2 text-xs" style="animation-delay:1s">✓ ورود ثبت شد</span>
+  <span class="card float absolute bottom-3 left-2 px-3 py-2 text-xs" style="animation-delay:2s">📚 وقت مطالعه</span>
+ </div>
+ <div class="text-center shrink-0"><h1 class="text-3xl leading-relaxed">پانسیون هوشمند گلستان</h1><p class="m leading-7">فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.</p></div>
+ <h2 class="text-lg font-bold shrink-0">چطور کار می‌کند؟</h2>
+ <template x-for="(x,i) in [['ثبت ورود','مراقب، ساعت ورود فرزندتان را ثبت می‌کند.'],['پیامک فوری','خبر ورود و خروج به شماره‌ی والدین فرستاده می‌شود.'],['همراهی لحظه‌ای','در پنل می‌بینید الان وقت چیست و فعالیت بعدی کدام است.'],['گزارش هفتگی','روزها و ساعت‌های حضور هر هفته را یک‌جا می‌بینید.']]"><div class="card reveal p-4 flex gap-3 shrink-0"><b class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white" style="background:var(--deep)" x-text="fa(i+1)"></b><div><b x-text="x[0]"></b><p class="m text-xs leading-6" x-text="x[1]"></p></div></div></template>
+ <div class="grid grid-cols-2 gap-3 shrink-0"><template x-for="x in [['🗓️','برنامه‌ی اتاق'],['📣','اطلاعیه‌ها'],['💳','ثبت فیش شهریه'],['👤','مراقب حاضر']]"><div class="card reveal p-4 text-center"><div class="text-2xl" x-text="x[0]"></div><small x-text="x[1]"></small></div></template></div>
+ <footer class="rounded-3xl p-5 text-white text-center shrink-0 grid gap-2" style="background:#1f5c45">
+  <b>سالن مطالعاتی گلستان</b>
+  <a href="tel:09188696757" dir="ltr">09188696757</a>
+  <small>هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷</small>
+  <!-- ENAMAD_CONTACT_START: نشانی، تلفن ثابت و ایمیل واقعی را پیش از ثبت اینماد جایگزین کنید -->
+  <div class="text-[11px] opacity-85 leading-5 grid gap-0.5 pt-2 border-t border-white/20">
+   <p>آدرس: [نشانی دقیق سالن مطالعاتی گلستان]</p>
+   <p>تلفن ثابت / ایمیل: [تلفن ثابت یا ایمیل پشتیبانی]</p>
+  </div>
+  <!-- ENAMAD_CONTACT_END -->
+  <!-- ENAMAD_BADGE_START: کد رسمی نماد اعتماد الکترونیکی (اینماد) را دقیقاً اینجا قرار دهید -->
+  <div id="enamad-placeholder" class="mx-auto my-1 w-24 h-24 rounded-2xl border border-dashed border-white/40 flex items-center justify-center text-[10px] opacity-75">
+   محل قرارگیری<br>کد اینماد
+  </div>
+  <!-- ENAMAD_BADGE_END -->
+  <div class="flex flex-wrap justify-center gap-4 text-xs underline">
+   <button @click="modal='call'">تماس</button>
+   <button @click="modal='rules'">قوانین و حریم خصوصی</button>
+   <button @click="pw='';err='';modal='who'">ورود مدیریت</button>
+  </div>
+ </footer>
+</section>
+</template>
+
+<template x-if="view!='home'">
+<header class="flex justify-between items-center gap-2">
+ <div class="min-w-0"><b class="text-xl block truncate" x-text="view=='parent'?(S().name||'والدین'):'امروز'"></b><p class="m text-xs" x-text="days[0].full+'، '+hm(clock)"></p></div>
+ <div class="flex gap-2 shrink-0"><button class="btn alt !py-1.5 text-xs" x-show="view=='admin'" @click="modal='hset'">⚙️ تنظیمات</button><button class="btn alt !py-1.5 text-xs" @click="logout()">خروج</button></div>
+</header>
+</template>
+
+<template x-if="view=='parent'&&students.length>1">
+<div class="seg shrink-0">
+ <template x-for="st in students" :key="'sw-'+st.id">
+  <button class="text-xs truncate px-2" :class="sid==st.id&&'on'" @click="switchStudent(st.id)" x-text="st.name"></button>
+ </template>
+</div>
+</template>
+
+<template x-if="view=='parent'">
+<section class="in scroll flex-1 min-h-0 flex flex-col gap-3">
+ <button class="rounded-3xl p-4 text-white text-center shrink-0" style="background:var(--bad)" x-show="!payOf(sid)?.ok&&!locked()" @click="modal='pay'"><b>شهریه‌ی این ماه پرداخت نشده</b><br><small x-text="payOf(sid)?'فیش در انتظار تأیید است':'مهلت تا '+fa(payDay())+'م ماه، برای ارسال فیش بزنید'"></small></button>
+ <div class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6" x-show="locked()" style="background:#10291f66;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)"><div class="rounded-3xl p-6 text-white text-center grid gap-3 w-full max-w-sm" style="background:var(--bad)"><b class="text-xl">شهریه‌ی دانش‌آموز شما پرداخت نشده</b><p x-text="payOf(sid)?'فیش دریافت شد. پنل بعد از تأیید مدیریت باز می‌شود.':(serverMonth||months[0])+'، برای ادامه فیش را ارسال کنید.'"></p><button class="btn alt" @click="modal='pay'">پرداخت شهریه</button></div><button class="text-white text-xs underline" @click="logout()">خروج از حساب</button></div>
+ <template x-if="!locked()">
+  <div class="flex flex-col gap-3">
+   <button class="card p-3 text-right flex gap-2" x-show="myNews().length" @click="modal='news'"><span>📣</span><span class="truncate flex-1" x-text="myNews()[0]?.t"></span></button>
+   <div class="flex justify-center shrink-0">
+    <div class="relative w-full aspect-square select-none" style="max-width:min(100%,44dvh);touch-action:none;-webkit-touch-callout:none" @pointerdown="ring($event)" @pointermove="ring($event)" @pointerup="tip=null;peek=false" @pointerleave="tip=null;peek=false" @pointercancel="tip=null;peek=false" @contextmenu.prevent>
+     <div class="absolute inset-0" x-html="dial()"></div>
+     <div class="absolute rounded-full flex flex-col items-center justify-center text-center bg-white" style="inset:13%;box-shadow:0 20px 45px -20px #1d6b4e80">
+      <template x-if="!tip&&!peek"><div><b class="text-5xl" x-text="hm(clock)"></b><br><b class="text-xl" style="color:var(--deep)" x-text="present(sid)?now().label:'خارج از سالن'"></b><br><small class="m" x-text="now().range"></small></div></template>
+      <template x-if="tip"><div><b class="text-2xl" x-text="tip[2]"></b><br><span x-text="hm(tip[0])+' تا '+hm(tip[1])"></span></div></template>
+      <template x-if="peek"><div><b>تردد امروز</b><br><small x-text="text(get(sid,0),0)"></small></div></template>
+     </div>
+    </div>
+   </div>
+   <small class="m text-center shrink-0">برای دیدن هر فعالیت، انگشت را روی حلقه بکشید</small>
+   <div class="grid grid-cols-2 gap-2 shrink-0"><div class="card p-3"><small class="m">فعالیت بعدی</small><br><b x-text="next()?next()[2]+' '+hm(next()[0]):'پایان برنامه'"></b></div><div class="card p-3"><small class="m">مراقب</small><br><b x-text="duty===null?'—':sup[duty]?.[0]||'—'"></b></div></div>
+   <div class="card p-3 flex justify-between shrink-0"><small class="m">حضور این هفته</small><b x-text="week(sid)"></b></div>
+   <div class="grid grid-cols-4 gap-2"><button class="btn alt !py-3" @click="modal='pay'">شهریه</button><button class="btn !py-3" @click="modal='today'">تردد</button><button class="btn alt !py-3" @click="modal='plan'">برنامه</button><button class="btn alt !py-3" @click="modal='call'">تماس</button></div>
+  </div>
+ </template>
+</section>
+</template>
+
+<template x-if="view=='admin'">
+<section class="in flex-1 min-h-0 flex flex-col gap-3">
+ <div class="card p-3 flex items-center justify-between gap-2"><span><small class="m" x-text="'شما: '+sup[me][0]"></small><br><b x-text="duty===null?'شیفت آزاد است':'مراقب: '+sup[duty][0]"></b></span>
+  <button class="btn hold !py-2 text-xs" x-show="duty===null||duty==me" x-text="duty===null?'نگه دارید: تحویل گرفتن':'نگه دارید: واگذاری شیفت'" :class="holding=='sh'&&'on'" x-bind="H('sh',()=>shift())"></button></div>
+ <button class="m text-xs underline" x-show="tab==0" @click="span_=7;modal='shifts'">گزارش ساعت شیفت‌ها</button>
+ <div x-show="tab==0" class="grid grid-cols-2 gap-3">
+  <div class="card p-3"><b class="text-2xl" x-text="fa(students.filter(s=>present(s.id)).length)"></b><p class="m text-xs">حاضر در سالن</p></div>
+  <button class="card p-3 text-right" @click="modal='late'"><b class="text-2xl" style="color:var(--bad)" x-text="fa(late().length)"></b><p class="m text-xs">دیر کرده‌اند</p></button>
+ </div>
+ <button class="card p-3 flex justify-between" x-show="tab==0&&missing().length" @click="modal='missing'"><b x-text="fa(missing().length)+' خروج ثبت نشده'"></b><span>⏰</span></button>
+ <div x-show="tab==2" class="grid grid-cols-2 gap-2"><button class="btn" @click="modal='newsNew'">اطلاعیه‌ی جدید</button><button class="btn alt hold" :class="holding=='wk'&&'on'" x-bind="H('wk',()=>sendWeekly())" :disabled="weekly==days[0].full" x-text="weekly==days[0].full?'خلاصه ارسال شد ✓':'نگه دارید: خلاصه‌ی هفتگی'"></button></div>
+ <div x-show="tab<2" class="flex gap-2"><input type="search" class="card !rounded-2xl !py-3" aria-label="جستجوی دانش‌آموز" placeholder="🔍 جستجوی نام دانش‌آموز" x-model="q"><button class="btn shrink-0" x-show="tab==1" aria-label="دانش‌آموز جدید" @click="edit(-1)">＋</button></div>
+ <div class="list flex-1 min-h-0 flex flex-col gap-2">
+  <template x-for="s in tab<2?found():[]" :key="tab+'-'+s.id">
+   <div class="row">
+    <button class="flex-1 text-right" @click="tab==0?openHist(s.id):edit(s.id)"><b x-text="s.name"></b><br><small class="m" x-text="'اتاق '+s.room+'، '+(s.susp?'تعلیق':tab==0&&onLeave(s.id)?'مرخصی':tab==1?(s.sms?'پیامک روشن':'پیامک خاموش'):isOut(s.id)?'🚶 خروج موقت':present(s.id)?'● حاضر از '+hm(last(s.id)[0]):'○ غایب')"></small></button>
+    <button class="btn alt !py-1.5 !px-2" x-show="tab==0" aria-label="یادداشت" @click="openNotes(s.id)">📝</button><button class="btn alt !py-1.5 !px-2 text-xs" x-show="tab==0" @click="openHist(s.id)">تاریخچه</button>
+    <button class="btn !py-1.5 text-xs w-16" x-show="tab==0&&!s.susp" :class="present(s.id)&&'alt'" @click="pick(s.id)" x-text="present(s.id)?'خروج':'ورود'"></button>
+   </div>
+  </template>
+  <p class="m text-center" x-show="tab<2&&!found().length">دانش‌آموزی با این نام پیدا نشد.</p>
+  <select aria-label="ماه شهریه" x-show="tab==3" x-model="pm"><template x-for="m in months.slice(0,6)" :key="m"><option x-text="m"></option></template></select>
+  <template x-for="u in tab==3?students:[]" :key="'p'+u.id"><button class="row" @click="openPay(u.id)"><b x-text="u.name"></b><small :style="!payOf(u.id,pm||months[0])?.ok&&'color:var(--bad)'" x-text="payText(u.id,pm||months[0])"></small></button></template>
+  <template x-for="x in tab==2?sms:[]" :key="x.id||(x.name+'-'+x.at+'-'+x.type)">
+   <div class="row">
+    <span><b x-text="x.name"></b><br><small class="m" x-text="x.type+'، '+hm(x.at)"></small></span>
+    <span class="text-xs" x-show="!canRetry(x)" x-text="x.st"></span>
+    <button class="btn !py-1 text-xs" style="background:var(--bad)" x-show="canRetry(x)" @click="send(x)" x-text="x.st=='در حال ارسال'?'گیرکرده، ارسال دوباره':'ناموفق، ارسال دوباره'"></button>
+   </div>
+  </template>
+ </div>
+ <nav class="seg"><template x-for="(n,i) in ['تردد','دانش‌آموزان','پیام‌ها','شهریه']"><button :class="tab==i&&'on'" @click="tab=i;q=''" x-text="n"></button></template></nav>
+</section>
+</template>
+
+<div x-show="zoom" class="fixed inset-0 z-40 flex flex-col bg-black">
+ <div class="flex-1 overflow-auto"><img :src="zoom||null" alt="فیش" class="mx-auto" style="max-width:none" :style="'width:'+z*100+'%'"></div>
+ <div class="flex justify-center gap-3 p-3"><button class="btn" @click="z=Math.max(1,z-.5)">−</button><button class="btn" @click="z=Math.min(4,z+.5)">＋</button><button class="btn alt" @click="zoom=null">بستن</button></div></div>
+
+<div x-show="toast" x-transition class="fixed top-3 inset-x-3 z-30 card p-3 max-w-md mx-auto"><small class="m">اعلان</small><p x-text="toast"></p></div>
+
+<div x-show="modal" x-transition.opacity class="fixed inset-0 z-20 flex items-end sm:items-center justify-center p-2" style="background:#0f2f2255;backdrop-filter:blur(8px)" @click.self="modal=''">
+<template x-if="modal">
+<div class="sheet card w-full max-w-md p-4 grid gap-2">
+ <div class="w-10 h-1 rounded-full mx-auto" style="background:#cfe2d8"></div>
+ <div class="flex justify-between items-center pb-2" style="border-bottom:1px solid #e3efe8"><b class="text-base" x-text="titles[modal]"></b><button class="alt rounded-full w-9 h-9 text-lg" aria-label="بستن" @click="modal=''">×</button></div>
+
+ <template x-if="modal=='login'"><div class="grid gap-3">
+  <label x-show="step==1">موبایل ثبت‌شده‌ی والدین<input dir="ltr" inputmode="tel" x-model="phone"></label>
+  <label x-show="step==2">کد پیامک‌شده<input dir="ltr" inputmode="numeric" maxlength="5" x-model="code" autocomplete="one-time-code"></label>
+  <p x-show="err" x-text="err" style="color:var(--bad)"></p>
+  <button class="btn" @click="login()" x-text="step==1?'دریافت کد':'ورود'"></button>
+ </div></template>
+
+ <template x-if="modal=='rules'"><div class="grid gap-3 text-xs leading-6 max-h-[65dvh] overflow-y-auto">
+  <div><b>۱. شرایط استفاده از سالن</b><p class="m">حضور دانش‌آموزان مطابق برنامه‌ی اتاق و ساعت‌های مجاز ورود و خروج انجام می‌شود. حفظ آرامش و رعایت سکوت در بازه‌های مطالعه الزامی است.</p></div>
+  <div><b>۲. اطلاع‌رسانی و پیامک</b><p class="m">اطلاعات تردد، دیرکرد، عدم حضور و خلاصه‌ی هفتگی تنها به شماره‌های ثبت‌شده‌ی اولیا ارسال می‌گردد.</p></div>
+  <div><b>۳. شهریه و دسترسی به پنل</b><p class="m">فیش واریزی شهریه از طریق همین سامانه بارگذاری و پس از بررسی مدیریت تأیید می‌شود. در صورت عدم تسویه تا روز مهلت، دسترسی به گزارش‌ها به‌صورت خودکار در سرور محدود می‌گردد تا زمان تأیید فیش.</p></div>
+  <div><b>۴. حریم خصوصی و نگهداری اطلاعات</b><p class="m">اطلاعات هویتی، شماره تماس‌ها و تصاویر فیش واریزی فقط برای مدیریت حضور و غیاب و امور مالی سالن استفاده شده و در اختیار اشخاص ثالث قرار نمی‌گیرد.</p></div>
+  <div><b>۵. انصراف و پشتیبانی</b><p class="m">برای هرگونه پرسش، اصلاح اطلاعات یا پیگیری شرایط انصراف، با مدیریت سالن تماس بگیرید: <a href="tel:09188696757" dir="ltr" class="underline">09188696757</a></p></div>
+ </div></template>
+
+ <template x-if="modal=='rec'"><div class="grid gap-2">
+  <p><b x-text="S().name"></b></p>
+  <p x-show="S().susp" style="color:var(--bad)">این دانش‌آموز تعلیق است و ثبت تردد ندارد.</p>
+  <p x-show="!S().susp&&!okTime(min(time||'00:00'))" style="color:var(--bad)">⚠️ خارج از زمان مجاز تردد است.</p>
+  <button class="btn alt hold" x-show="present(sid)" :class="holding=='tm'&&'on'" x-bind="H('tm',()=>toggleTemp())" x-text="isOut(sid)?'نگه دارید: بازگشت از خروج موقت':'نگه دارید: خروج موقت'"></button>
+  <label x-show="!S().susp">ساعت<input type="time" x-model="time"></label>
+  <button x-show="!S().susp" class="btn hold !py-4" :class="holding=='rec'&&'on'" x-bind="H('rec',()=>record())" x-text="'نگه دارید: ثبت '+(present(sid)?'خروج':'ورود')"></button>
+  <p x-show="err" x-text="err" style="color:var(--bad)"></p>
+  <button class="btn alt hold" x-show="!S().susp&&!get(sid,0).length" :class="holding=='lv'&&'on'" x-bind="H('lv',()=>toggleLeave())" x-text="onLeave(sid)?'نگه دارید: لغو مرخصی':'نگه دارید: مرخصی امروز'"></button>
+  <div class="grid grid-cols-2 gap-2"><button class="btn alt" @click="openNotes(sid)">یادداشت</button><button class="btn alt" @click="openHist(sid)">تاریخچه</button></div>
+  <div class="row"><small class="m">حضور این هفته</small><b x-text="week(sid)"></b></div>
+ </div></template>
+
+ <template x-if="modal=='hist'"><div class="h-[76dvh]" x-html="HIST"></div></template>
+
+ <template x-if="modal=='fix'"><div class="grid gap-2">
+  <p x-text="S().name+'، '+days[fx.d].full"></p>
+  <template x-for="n in dayNotes(fx.d)"><div class="row noted"><span x-text="n[1]"></span><small class="m" x-text="hm(n[0])"></small></div></template>
+  <small class="m" x-show="temps(sid,fx.d).length" x-text="'خروج موقت: '+tempText(sid,fx.d)"></small>
+  <button class="btn alt" @click="openNotes(sid,fx.d)">📝 یادداشت برای این روز</button>
+  <div class="flex gap-2"><label>ورود<input type="time" x-model="fx.a"></label><label>خروج<input type="time" x-model="fx.b"></label></div>
+  <p x-show="err" x-text="err" style="color:var(--bad)"></p>
+  <button class="btn hold" :class="holding=='fix'&&'on'" x-bind="H('fix',()=>fix())">نگه دارید: ذخیره‌ی اصلاح</button>
+  <button class="btn alt hold" style="color:var(--bad)" :class="holding=='del'&&'on'" x-bind="H('del',()=>fix(true))">نگه دارید: حذف این ثبت</button>
+ </div></template>
+
+ <template x-if="modal=='notes'&&view=='admin'"><div class="grid gap-2">
+  <b x-text="S().name"></b><small class="m" x-text="days[nd].full"></small>
+  <textarea rows="3" aria-label="یادداشت جدید" placeholder="یادداشت جدید…" x-model="note"></textarea>
+  <div class="flex gap-1 flex-wrap"><template x-for="c in chips"><button class="btn alt !py-1 !px-3 text-xs" @click="note+=(note?'، ':'')+c" x-text="'＋ '+c"></button></template></div>
+  <button class="btn hold" :class="holding=='nt'&&'on'" x-bind="H('nt',()=>saveNote())">نگه دارید: ثبت یادداشت جدید</button>
+  <div class="list flex flex-col gap-2 max-h-40"><template x-for="n in dayNotes(nd)"><div class="row noted"><span x-text="n[1]"></span><small class="m" x-text="hm(n[0])"></small></div></template></div>
+ </div></template>
+
+ <template x-if="modal=='hset'"><div class="grid gap-3">
+  <label>بازه‌ی پیش‌فرض تاریخچه<select x-model.number="set.range"><option value="3">۳ روز</option><option value="7">هفته</option><option value="30">ماه</option><option value="365">سال</option></select></label>
+  <label>والدین تا چه مدت قبل را ببینند<select x-model.number="set.limit"><option value="30">یک ماه</option><option value="90">سه ماه</option><option value="365">یک سال</option><option value="730">دو سال</option></select></label>
+  <small class="m">قالب‌های اطلاعیه (برای حذف بزنید)</small>
+  <div class="flex flex-wrap gap-1"><template x-for="(t,i) in tpl"><button class="btn alt !py-1 text-xs" @click="tpl.splice(i,1)" x-text="t+' ×'"></button></template></div>
+  <div class="flex gap-2"><input placeholder="قالب جدید" x-model="newTpl"><button class="btn" aria-label="افزودن قالب" @click="newTpl.trim()&&tpl.push(newTpl.trim());newTpl=''">＋</button></div>
+  <div class="flex gap-2"><input type="password" dir="ltr" placeholder="رمز عبور جدید شما" x-model="newPw"><button class="btn shrink-0" @click="setPw()">تغییر رمز</button></div>
+  <small class="m">دکمه‌های یادداشت (برای حذف بزنید)</small>
+  <div class="flex flex-wrap gap-1"><template x-for="(c,i) in chips"><button class="btn alt !py-1 text-xs" @click="chips.splice(i,1)" x-text="c+' ×'"></button></template></div>
+  <div class="flex gap-2"><input placeholder="دکمه‌ی جدید" x-model="chip"><button class="btn" aria-label="افزودن" @click="chip.trim()&&chips.push(chip.trim());chip=''">＋</button></div>
+  <button class="btn" @click="modal=''">تمام</button>
+ </div></template>
+
+ <template x-if="modal=='edit'"><div class="grid gap-2">
+  <label>نام<input x-model="f.name"></label>
+  <label>موبایل والدین<input dir="ltr" inputmode="tel" x-model="f.phone"></label>
+  <template x-for="(n,i) in f.more||[]"><div class="row"><span dir="ltr" x-text="n"></span><button style="color:var(--bad)" @click="f.more.splice(i,1);keep()">حذف</button></div></template>
+  <div class="flex gap-2"><input dir="ltr" inputmode="tel" aria-label="شماره‌ی والد دیگر" placeholder="شماره‌ی والد دیگر" x-model="extra"><button class="btn shrink-0" @click="addPhone()">تأیید</button></div>
+  <label>اتاق<select x-model="f.room"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+  <div class="flex gap-2"><label>مهلت ورود<input type="time" x-model="f.due"></label><label>پیامک عدم حضور در<input type="time" x-model="f.absAt"></label></div>
+  <label>مهلت شهریه (تا چندم ماه؛ بعد از آن پنل قفل می‌شود)<input type="number" inputmode="numeric" min="1" max="29" x-model.number="f.payDay" placeholder="۵"></label>
+  <label class="flex justify-between">پیامک دیر آمدن<input type="checkbox" x-model="f.lateSms"></label>
+  <label class="flex justify-between">ارسال پیامک تردد<input type="checkbox" x-model="f.sms"></label>
+  <label class="flex justify-between">تعلیق دانش‌آموز<input type="checkbox" x-model="f.susp"></label>
+  <p x-show="err" x-text="err" style="color:var(--bad)"></p>
+  <button class="btn hold" :class="holding=='save'&&'on'" x-bind="H('save',()=>save())">نگه دارید: ذخیره</button>
+ </div></template>
+
+ <template x-if="modal=='late'"><div class="list flex flex-col gap-2 max-h-[65dvh]">
+  <template x-for="s in late()" :key="s.id"><button class="row" @click="pick(s.id)"><b x-text="s.name"></b><span x-text="'اتاق '+s.room"></span></button></template>
+ </div></template>
+
+ <template x-if="modal=='today'"><div class="grid gap-3">
+  <p class="m" x-text="days[0].full"></p>
+  <div class="grid grid-cols-2 gap-3"><template x-for="k in [0,1]"><div class="card p-4 text-center"><small class="m" x-text="k?'خروج':'ورود'"></small><br><b class="text-2xl" x-text="last(sid)?.[k]!=null?hm(last(sid)[k]):'—'"></b></div></template></div>
+  <small class="m" x-show="temps(sid).length" x-text="'خروج موقت: '+tempText(sid)"></small>
+  <button class="m text-xs py-2 opacity-70" @click="openHist(sid)" x-text="'مشاهده‌ی تاریخچه‌ی کامل '+(S().name||'').split(' ')[0]+' جان'"></button>
+ </div></template>
+
+ <template x-if="modal=='news'"><div class="list flex flex-col gap-2 max-h-[60dvh]"><template x-for="n in (view=='parent'?myNews():news)"><div class="row"><span><small class="m" x-text="days[n.d].full"></small><br><span x-text="n.t"></span></span></div></template></div></template>
+
+ <template x-if="modal=='newsNew'"><div class="grid gap-2">
+  <div class="flex gap-1 overflow-x-auto"><template x-for="t in tpl"><button class="btn alt !py-1 text-xs shrink-0" @click="newsText=t" x-text="t"></button></template></div>
+  <textarea rows="3" aria-label="متن اطلاعیه" placeholder="متن اطلاعیه…" x-model="newsText"></textarea>
+  <div class="seg"><button :class="toAll&&'on'" @click="toAll=true">همه</button><button :class="!toAll&&'on'" @click="toAll=false" x-text="'انتخابی ('+fa(picked.length)+')'"></button></div>
+  <div x-show="!toAll" class="grid gap-2"><input type="search" aria-label="جستجو" placeholder="جستجوی نام" x-model="nq">
+   <div class="list flex flex-col gap-2 max-h-48"><template x-for="x in students.filter(x=>x.name.includes(nq.trim()))" :key="x.id"><label class="row !flex-row"><span x-text="x.name"></span><input type="checkbox" :value="x.id" x-model="picked"></label></template></div></div>
+  <button class="btn hold" :class="holding=='nw'&&'on'" x-bind="H('nw',()=>addNews())">نگه دارید: انتشار</button>
+ </div></template>
+
+ <template x-if="modal=='missing'"><div class="list flex flex-col gap-2 max-h-[60dvh]"><template x-for="x in missing()" :key="x.s.id"><button class="row" @click="openMissing(x)"><b x-text="x.s.name"></b><small x-text="days[x.d].full"></small></button></template></div></template>
+
+ <template x-if="modal=='who'"><div class="grid gap-2">
+  <div class="seg"><template x-for="(u,i) in sup"><button :class="me==i&&'on'" @click="me=i" x-text="u[0]"></button></template></div>
+  <label>رمز عبور<input type="password" dir="ltr" x-model="pw" @keydown.enter="enter()"></label>
+  <p x-show="err" x-text="err" style="color:var(--bad)"></p><button class="btn" @click="enter()">ورود</button></div></template>
+
+ <template x-if="modal=='shifts'"><div class="grid gap-2"><div class="seg"><button :class="span_==7&&'on'" @click="span_=7">هفته</button><button :class="span_==30&&'on'" @click="span_=30">ماه</button></div>
+  <template x-for="(u,i) in sup"><div class="row"><b x-text="u[0]"></b><span x-text="guardHours(i)"></span></div></template>
+  <div class="list flex flex-col gap-2 max-h-[45dvh]"><template x-for="x in shiftLog.filter(x=>x.d<span_)"><div class="row"><span><b x-text="sup[x.who]?.[0]||'—'"></b><br><small class="m" x-text="days[x.d].full"></small></span><small x-text="hm(x.a)+' تا '+(x.b===null?'اکنون':hm(x.b))"></small></div></template></div></div></template>
+
+ <template x-if="modal=='pay'"><div class="grid gap-2"><b x-text="S().name"></b>
+  <div class="list flex flex-col gap-2 max-h-[62dvh]"><template x-for="m in months.slice(0,6)" :key="m"><div class="card p-3 grid gap-2 shrink-0">
+   <div class="flex justify-between"><b x-text="m"></b><small :style="!payOf(sid,m)?.ok&&'color:var(--bad)'" x-text="payText(sid,m)"></small></div>
+   <small class="m" x-show="payOf(sid,m)" x-text="payOf(sid,m)?.at"></small>
+   <img x-show="payOf(sid,m)?.img" :src="payOf(sid,m)?.img||null" alt="فیش واریزی" class="max-h-40 mx-auto rounded-xl" @click="zoom=payOf(sid,m).img;z=1">
+   <label x-show="view=='parent'&&!payOf(sid,m)?.ok">عکس فیش واریزی<input type="file" accept="image/*" @change="upload($event,m)"></label>
+   <button class="btn hold" x-show="view=='admin'&&!payOf(sid,m)?.ok" :class="holding==m&&'on'" x-bind="H(m,()=>approve(m))">نگه دارید: تأیید پرداخت</button>
+  </div></template></div></div></template>
+
+ <template x-if="modal=='plan'"><div>
+  <p class="m" x-text="'اتاق '+(S().room||'A')+'، جمعه‌ها ۹ تا ۱۷'"></p>
+  <div class="grid grid-cols-2 gap-1 text-xs"><template x-for="p in plan(S().room||'A')"><div class="card !rounded-xl p-1 text-center" :style="clock>=p[0]&&clock<p[1]&&'background:var(--ink);color:#fff'"><b x-text="p[2]"></b><br><span x-text="hm(p[0])+' تا '+hm(p[1])"></span></div></template></div>
+ </div></template>
+
+ <template x-if="modal=='call'"><div class="grid gap-3">
+  <template x-for="(u,i) in sup"><div class="card p-4 flex items-center gap-3" :style="duty!==i&&'opacity:.55'"><div class="w-12 h-12 rounded-full flex items-center justify-center text-white text-lg" style="background:var(--deep)" x-text="u[0][0]"></div><div class="flex-1"><b x-text="u[0]"></b><br><small class="m" x-text="duty===i?'● مراقب فعال':'خارج از شیفت'"></small></div><a class="btn" x-show="duty===i" :href="'tel:'+u[1]">تماس</a><button class="btn alt" disabled x-show="duty!==i">غیرفعال</button></div></template>
+  <a class="btn alt text-center" href="tel:09188696757">☎️ تماس با سالن مطالعاتی</a>
+ </div></template>
+</div>
+</template>
+</div>
+</main>
+<script>
+const HIST=`<div class="h-full flex flex-col gap-3">
+<div class="flex justify-between"><b x-text="S().name"></b><small x-text="'این هفته: '+week(sid)"></small></div>
+<div class="seg text-xs"><template x-for="r in [[3,'۳ روز'],[7,'هفته'],[30,'ماه'],[365,'سال']].filter(r=>view=='admin'||r[0]<=set.limit)"><button :class="range==r[0]&&'on'" @click="range=r[0];off=0" x-text="r[1]"></button></template></div>
+<div><small class="m">جستجوی تاریخ</small><div class="flex gap-2"><select aria-label="ماه" @change="off=Math.max(0,days.findIndex(d=>d.m==$event.target.value));range=1"><template x-for="m in months"><option :value="m" :selected="m==days[off].m" x-text="m"></option></template></select>
+<select aria-label="روز" @change="off=+$event.target.value;range=1"><template x-for="d in visible().filter(d=>d.m==days[off].m)" :key="d.i"><option :value="d.i" :selected="d.i==off" x-text="d.short+(view=='admin'&&dayNotes(d.i).length?' 📝':'')"></option></template></select></div></div>
+<p class="m text-xs" x-text="total()"></p>
+<div class="list flex-1 min-h-0 flex flex-col gap-2"><template x-for="r in rows()"><button class="row" :class="r.n&&'noted'" @click="openFix(r)"><span><b x-text="r.title"></b><br><small class="m" x-text="r.text"></small></span><small x-show="r.n" x-text="'📝 '+fa(r.n)"></small></button></template></div></div>`;
+
+function buildCalendar(){
+ const F=o=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',o);
+ const full=F({weekday:'long',day:'numeric',month:'long'});
+ const mo=F({month:'long',year:'numeric'});
+ const sh=F({weekday:'short',day:'numeric'});
+ const base=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tehran'}));
+ const days=Array.from({length:1825},(_,i)=>{
+  const d=new Date(base);
+  d.setHours(12,0,0,0);
+  d.setDate(d.getDate()-i);
+  return{
+   i,
+   jd:+new Intl.DateTimeFormat('en-US-u-ca-persian',{day:'numeric'}).format(d).match(/\d+/)[0],
+   iso:d.toLocaleDateString('en-CA'),
+   w:d.getDay(),
+   full:full.format(d),
+   m:mo.format(d),
+   short:sh.format(d)
+  };
+ });
+ return{days,months:[...new Set(days.map(d=>d.m))]};
+}
+
+function app(){
+ const cal=buildCalendar();
+ return{
+  view:'home',modal:'',tab:0,q:'',sid:0,off:0,range:1,time:'',err:'',holding:'',timer:null,toast:'',step:1,code:'',phone:'',clock:0,f:{},fx:{},
+  ov:{},sms:[],HIST,days:cal.days,months:cal.months,students:[],temp:{},notes:{},leave:{},news:[],pay:{},shiftLog:[],duty:null,weekly:'',
+  set:{range:7,limit:365},toAll:true,picked:[],nq:'',nd:0,note:'',newsText:'',tip:null,pw:'',newPw:'',newTpl:'',extra:'',span_:7,
+  chips:['بوفه: چای','کیک تی‌تاپ','ساندویچ','مورد انضباطی'],chip:'',pm:'',
+  tpl:['سالن فردا تعطیل است.','لطفاً فرزندتان رأس ساعت مجاز وارد شود.','جلسه‌ی اولیا پنج‌شنبه برگزار می‌شود.','لطفاً برای تسویه‌ی شهریه اقدام کنید.'],
+  sup:[['رضا قره‌تپه','09397791191','۷ تا ۱۷'],['باربد عربی','09923367500','۱۷ به بعد']],
+  win:[[465,495],[600,630],[810,840],[885,900],[960,975],[1090,1110],[1215,1230],[1320,1320]],
+  titles:{shifts:'ساعت شیفت مراقب‌ها',news:'اطلاعیه‌ها',newsNew:'اطلاعیه‌ی جدید',missing:'خروج ثبت نشده',today:'تردد امروز',login:'ورود والدین',rec:'ثبت تردد',hist:'سابقه‌ی تردد',fix:'جزئیات روز',hset:'تنظیمات',who:'ورود مراقب',pay:'شهریه',notes:'یادداشت مدیر',edit:'تنظیمات دانش‌آموز',late:'هنوز نیامده‌اند',plan:'برنامه‌ی امروز',call:'تماس',rules:'قوانین و حریم خصوصی'},
+  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,
+
+  uid(){return 'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)},
+  tehran(){const[h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).split(':');return h*60+ +m},
+  tehranDate(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tehran'}));d.setHours(12,0,0,0);return d.toLocaleDateString('en-CA')},
+  refreshCalendarIfNeeded(){
+   const today=this.tehranDate();
+   if(this.days[0]?.iso===today)return false;
+   const c=buildCalendar();
+   this.days=c.days;
+   this.months=c.months;
+   this.pm=this.months[0]||'';
+   return true;
+  },
+
+  async init(){
+   this.clock=this.tehran();
+   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+   setInterval(()=>this.sync(),1500);
+   setInterval(()=>{
+    this.clock=this.tehran();
+    const rolled=this.refreshCalendarIfNeeded();
+    if(this.role&&!this.busy&&(rolled||this.role!='admin'||JSON.stringify(this.pack())==this.saved))this.pull();
+   },30000);
+   try{await this.pull()}catch(e){}
+  },
+
+  S(){return this.students.find(s=>s.id==this.sid)||{}},
+  switchStudent(id){this.sid=id;this.tip=null;this.peek=false;this.off=0},
+  fa(n){return String(n).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])},
+  pad(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},
+  hm(m){return this.fa(this.pad(m))},
+  min(t){const[h,m]=String(t||'00:00').split(':');return h*60+ +m},
+  digits(v){return String(v||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/\s/g,'')},
+
+  get(i,d){return this.ov[i+'-'+d]||[]},
+  last(i){return this.get(i,0).at(-1)},
+  present(i){const l=this.last(i);return!!l&&l[1]==null},
+  late(){return this.students.filter(s=>!s.susp&&!this.onLeave(s.id)&&!this.get(s.id,0).length&&s.absAt&&this.clock>=this.min(s.absAt)&&this.days[0].w!=5)},
+  found(){return this.students.filter(s=>s.name.includes(this.q.trim()))},
+  plan(r){const cfg={A:[600,705,975],B:[585,690,990],C:[570,720,1005],D:[585,690,990]}[r]||[600,705,975];const[a,b,c]=cfg,S='مطالعه',R='استراحت';return[[480,a,S],[a,a+15,R],[a+15,b,S],[b,b+15,R],[b+15,810,S],[810,840,'ناهار'],[840,900,'سکوت'],[900,c,S],[c,c+15,R],[c+15,1090,S],[1090,1110,'عصرانه'],[1110,1215,S],[1215,1230,R],[1230,1320,S]]},
+  now(){const p=this.plan(this.S().room||'A').find(p=>this.clock>=p[0]&&this.clock<p[1]);return p?{label:p[2],pct:(this.clock-p[0])/(p[1]-p[0])*100,range:'تا '+this.hm(p[1])}:{label:'خارج از برنامه',pct:0,range:''}},
+  span(s,d){return s.reduce((t,[a,b])=>t+((b??(d?a:this.clock))-a),0)},
+  text(s,d){return s.map(([a,b])=>this.hm(a)+' تا '+(b==null?(d?'خروج ثبت نشده':'اکنون'):this.hm(b))).join('، ')||'ثبتی ندارد'},
+  list(){return this.visible().slice(this.off,this.off+this.range)},
+  total(){const v=this.list().map(d=>[this.get(this.sid,d.i),d.i]).filter(x=>x[0].length);return this.fa(v.length)+' روز حضور، '+this.fa(Math.round(v.reduce((t,x)=>t+this.span(x[0],x[1]),0)/60))+' ساعت'},
+  rows(){if(this.range<365)return this.list().map(d=>({d:d.i,n:this.view=='admin'?this.dayNotes(d.i).length:0,title:d.full,text:this.onLeave(this.sid,d.i)?'مرخصی':this.text(this.get(this.sid,d.i),d.i)}));const g={};this.list().forEach(d=>{const s=this.get(this.sid,d.i),x=g[d.m]??=[0,0,0];if(s.length){x[0]++;x[1]+=this.span(s,d.i)}if(this.view=='admin')x[2]+=this.dayNotes(d.i).length});return Object.entries(g).map(([m,x])=>({m,n:x[2],title:m,text:this.fa(x[0])+' روز، '+this.fa(Math.round(x[1]/60))+' ساعت'}))},
+  next(){return this.plan(this.S().room||'A').find(p=>p[0]>this.clock)},
+  dial(){const c=this.clock,arc=this.plan(this.S().room||'A').map(([a,b,l])=>`<circle cx="50" cy="50" r="47" fill="none" stroke="${l=='مطالعه'?'#2e8b68':l=='استراحت'?'#a9dcc4':'#e2c58a'}" stroke-width="4" pathLength="840" stroke-dasharray="${b-a-3} 840" stroke-dashoffset="${480-a}" opacity="${b<=c?1:a<=c?1:.35}"/>`).join(''),t=(Math.min(1320,Math.max(480,c))-480)/840*2*Math.PI;return `<svg viewBox="0 0 100 100" class="w-full h-full" role="img" aria-label="برنامه‌ی امروز"><g transform="rotate(-90 50 50)">${arc}</g><circle cx="${50+47*Math.sin(t)}" cy="${50-47*Math.cos(t)}" r="3" fill="#fff" stroke="#163328" stroke-width="1.5"/></svg>`},
+
+  onLeave(i,d=0){return !!this.leave[i+':'+this.days[d].iso]},
+  toggleLeave(){const k=this.sid+':'+this.days[0].iso;this.leave[k]=!this.leave[k];this.modal=''},
+  missing(){const d=this.clock>=1320?0:1;return this.students.filter(x=>this.get(x.id,d).at(-1)?.[1]===null).map(x=>({s:x,d}))},
+  openMissing(m){this.sid=m.s.id;this.openFix({d:m.d})},
+  openNotes(i,d=0){this.sid=i;this.nd=d;this.note='';this.modal='notes'},
+  dayNotes(d){return this.notes[this.sid+':'+d]||[]},
+  myNews(){return this.news.filter(n=>!n.to||n.to.includes(this.sid))},
+  visible(){return this.view=='admin'?this.days:this.days.slice(0,this.set.limit)},
+  saveNote(){if(!this.note.trim())return;const k=this.sid+':'+this.nd;this.notes[k]=[...this.dayNotes(this.nd),[this.clock,this.note.trim()]];this.note='';this.notify('یادداشت جدید ثبت شد')},
+  addNews(){if(!this.newsText.trim()||(!this.toAll&&!this.picked.length))return;this.news.unshift({d:0,t:this.newsText.trim(),to:this.toAll?null:this.picked.map(Number)});this.picked=[];this.toAll=true;this.newsText='';this.modal='';this.notify('اطلاعیه در اپ والدین منتشر شد')},
+  okTime(t){return this.days[0].w==5?t>=540&&t<=1020:this.win.some(([a,b])=>t>=a&&t<=b)},
+  nums(u){return [u.phone,...(u.more||[])].filter(Boolean)},
+  temps(i,d=0){return this.temp[i+':'+d]||[]},
+  isOut(i){return this.present(i)&&this.temps(i).at(-1)?.[1]===null},
+  toggleTemp(){const k=this.sid+':0',l=this.temps(this.sid).map(x=>[...x]);this.isOut(this.sid)?l.at(-1)[1]=this.clock:l.push([this.clock,null]);this.temp[k]=l;this.modal=''},
+  tempText(i,d=0){return this.temps(i,d).map(([a,b])=>this.hm(a)+' تا '+(b==null?'…':this.hm(b))).join('، ')},
+  payOf(i,m=this.serverMonth||this.months[0]){return this.pay[i+':'+m]},
+  payText(i,m){const x=this.payOf(i,m);return !x?'پرداخت نشده':x.ok?'تأیید شده':'در انتظار تأیید'},
+  approve(m){const k=this.sid+':'+m;this.pay[k]={...this.pay[k],ok:true,at:this.days[0].full+'، '+this.hm(this.clock)+'، '+this.sup[this.me][0]}},
+  openPay(i){this.sid=i;this.modal='pay'},
+  ring(e){const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.38){this.tip=null;this.peek=true;return}this.peek=false;const m=480+((Math.atan2(x,-y)/(2*Math.PI)+1)%1)*840;this.tip=this.plan(this.S().room||'A').find(p=>m>=p[0]&&m<p[1])||null},
+  shift(){if(this.duty===null){this.duty=this.me;this.shiftLog.unshift({who:this.me,d:0,a:this.clock,b:null})}else if(this.duty==this.me){const x=this.shiftLog.find(x=>x.b===null);if(x)x.b=this.clock;this.duty=null}},
+  guardHours(i){const m=this.shiftLog.filter(x=>x.who==i&&x.d<this.span_).reduce((t,x)=>t+(x.b??this.clock)-x.a,0);return this.fa(Math.floor(m/60))+' ساعت و '+this.fa(m%60)+' دقیقه'},
+  week(i){const v=this.days.slice(0,(this.days[0].w+1)%7+1).map(d=>[this.get(i,d.i),d.i]).filter(x=>x[0].length);return this.fa(v.length)+' روز، '+this.fa(Math.round(v.reduce((t,x)=>t+this.span(x[0],x[1]),0)/60))+' ساعت'},
+
+  keep(){
+   const idx=this.students.findIndex(s=>s.id==this.f.id);
+   if(idx!==-1)this.students[idx].more=[...(this.f.more||[])];
+  },
+  addPhone(){const n=this.digits(this.extra);if(!/^09\d{9}$/.test(n)){this.err='شماره باید ۱۱ رقم و با ۰۹ باشد.';return}this.f.more=[...(this.f.more||[]),n];this.keep();this.extra=this.err='';this.notify('شماره تأیید و ذخیره شد')},
+  payDay(){return this.S().payDay||5},
+  locked(){
+   if(this.view!='parent')return false;
+   const s=this.S();
+   if(typeof s.locked==='boolean')return s.locked;
+   const day=this.serverDay||this.days[0].jd;
+   return !this.payOf(this.sid)?.ok&&day>this.payDay();
+  },
+  openHist(i){this.sid=i;this.off=0;this.range=Math.min(this.set.range,this.view=='admin'?730:this.set.limit);this.modal='hist'},
+  openFix(r){if(r.m){this.off=Math.max(0,this.days.findIndex(d=>d.m==r.m));this.range=30;return}if(this.view!='admin')return;const s=this.get(this.sid,r.d).at(-1);this.fx={d:r.d,a:s?this.pad(s[0]):'',b:s&&s[1]!=null?this.pad(s[1]):''};this.err='';this.modal='fix'},
+  fix(del){const{d,a,b}=this.fx,s=this.get(this.sid,d).slice(0,-1);if(!del){if(!a||(b&&this.min(b)<=this.min(a))){this.err='ساعت ورود لازم است و خروج باید بعد از آن باشد.';return}s.push([this.min(a),b?this.min(b):null])}this.ov[this.sid+'-'+d]=s;this.modal='hist'},
+  pick(i){this.sid=i;this.time=this.pad(this.clock);this.err='';this.modal='rec'},
+  record(){
+   const s=this.get(this.sid,0).map(x=>[...x]),t=this.time&&this.min(this.time),out=this.present(this.sid);
+   if(!this.time||(out&&t<=s.at(-1)[0])){this.err='ساعت واردشده درست نیست.';return}
+   out?s.at(-1)[1]=t:s.push([t,null]);
+   this.ov[this.sid+'-0']=s;
+   const u=this.S();
+   if(!out&&s.length==1&&u.lateSms&&t>this.min(u.due)){
+    this.sms.unshift({id:this.uid(),name:u.name,type:'دیر آمدن',to:this.nums(u).join('، '),at:t,st:'در صف'});
+   }
+   if(u.sms){
+    this.sms.unshift({id:this.uid(),name:u.name,type:out?'خروج':'ورود',to:this.nums(u).join('، '),at:t,st:'در صف'});
+    this.notify('ولی گرامی، '+u.name+' ساعت '+this.hm(t)+(out?' از سالن خارج شد.':' وارد سالن شد.'));
+   }
+   this.modal='';
+  },
+  canRetry(x){
+   if(x.st=='ناموفق')return true;
+   if(x.st=='در حال ارسال'){
+    const started=Number(x.startedAt)||0;
+    return started===0||(Math.floor(Date.now()/1000)-started)>=this.inflightTimeout;
+   }
+   return false;
+  },
+  send(x){x.st='در صف'},
+  notify(m){this.toast=m;setTimeout(()=>this.toast='',6000)},
+  edit(i){
+   const cur=i<0?null:this.students.find(s=>s.id==i);
+   this.f=!cur?{id:-1,name:'',phone:'',room:'A',due:'08:15',absAt:'10:30',payDay:5,lateSms:true,sms:true,susp:false,more:[]}:{...cur,more:[...(cur.more||[])]};
+   this.err='';
+   this.modal='edit';
+  },
+  save(){
+   const f={...this.f,payDay:Math.min(29,Math.max(1,Math.round(this.f.payDay)||5)),more:(this.f.more||[]).filter(n=>/^09\d{9}$/.test(n))};
+   if(!f.name.trim()||!/^09\d{9}$/.test(f.phone)){this.err='نام و موبایل ۱۱ رقمی (رقم انگلیسی) را وارد کنید.';return}
+   if(f.id<0){
+    const maxId=this.students.reduce((m,s)=>Math.max(m,Number(s.id)||0),-1);
+    f.id=maxId+1;
+    this.students.push(f);
+   }else{
+    const idx=this.students.findIndex(s=>s.id==f.id);
+    if(idx!==-1)this.students[idx]=f;
+   }
+   this.modal='';
+  },
+  H(k,fn){const go=()=>{clearTimeout(this.timer);this.holding=k;this.timer=setTimeout(()=>{this.holding='';fn()},1100)},stop=()=>{clearTimeout(this.timer);this.holding=''};return{'@pointerdown':go,'@pointerup':stop,'@pointerleave':stop,'@pointercancel':stop,'@keydown.enter.prevent':e=>e.repeat||go(),'@keyup.enter':stop,'@contextmenu.prevent':stop}},
+
+  keys(o,sep,toIso){const r={};for(const[k,v]of Object.entries(o||{})){const i=k.indexOf(sep),a=k.slice(0,i),b=k.slice(i+1),n=toIso?this.days[b]?.iso:this.days.findIndex(d=>d.iso==b);if(n!==undefined&&n!==-1)r[a+sep+n]=v}return r},
+  pack(){const iso=x=>({...x,d:this.days[x.d]?.iso||this.days[0].iso});return{students:this.students,ov:this.keys(this.ov,'-',1),temp:this.keys(this.temp,':',1),notes:this.keys(this.notes,':',1),leave:this.leave,news:this.news.map(iso),shiftLog:this.shiftLog.map(iso),pay:this.pay,chips:this.chips,tpl:this.tpl,set:this.set,duty:this.duty,weekly:this.weekly,sms:this.sms}},
+
+  async pull(){
+   const{data:r}=await axios.get('api/state'),x=r.data,idx=l=>(l||[]).map(n=>({...n,d:Math.max(0,this.days.findIndex(d=>d.iso==n.d))}));
+   this.v=r.v;
+   this.serverMonth=r.serverMonth||this.months[0]||'';
+   this.serverDay=r.serverDay||this.days[0].jd;
+   if(r.inflightTimeout)this.inflightTimeout=r.inflightTimeout;
+   this.students=x.students||[];
+   this.ov=this.keys(x.ov,'-');
+   this.temp=this.keys(x.temp,':');
+   this.notes=this.keys(x.notes,':');
+   this.leave={...x.leave};
+   this.pay={...x.pay};
+   this.news=idx(x.news);
+   this.shiftLog=idx(x.shiftLog);
+   this.sms=x.sms||[];
+   this.duty=x.duty??null;
+   this.weekly=x.weekly||'';
+   for(const k of['chips','tpl','set'])if(x[k])this[k]=x[k];
+   this.role=r.me===undefined?'parent':'admin';
+   if(this.role=='admin'){
+    this.me=r.me;
+    if(this.view=='home')this.view='admin';
+   }else{
+    if(this.students.length){
+     if(!this.students.some(s=>s.id==this.sid))this.sid=this.students[0].id;
+    }else{
+     this.sid=null;
+    }
+    if(this.view=='home')this.view='parent';
+   }
+   this.saved=JSON.stringify(this.pack());
+  },
+
+  async sync(){
+   if(!this.role||this.busy)return;
+   if(this.role!='admin')return;
+   const now=JSON.stringify(this.pack());
+   if(now==this.saved)return;
+   const sentObj=JSON.parse(now);
+   const sentIds=new Set((sentObj.sms||[]).map(m=>m.id).filter(Boolean));
+   this.busy=true;
+   try{
+    const{data:r}=await axios.put('api/state',{v:this.v,data:sentObj});
+    this.v=r.v;
+    const serverIds=new Set((r.sms||[]).map(m=>m.id).filter(Boolean));
+    const localNew=this.sms.filter(m=>m.id&&!sentIds.has(m.id)&&!serverIds.has(m.id));
+    this.sms=[...localNew,...(r.sms||[])].slice(0,500);
+    this.saved=JSON.stringify({...sentObj,sms:r.sms||[]});
+   }catch(e){
+    if(e.response?.status==409){await this.pull();this.notify('اطلاعات تازه شد؛ آخرین تغییر را دوباره ثبت کنید.')}
+    else if([401,403,419].includes(e.response?.status))location.reload();
+    else this.notify('ذخیره نشد، اتصال اینترنت را بررسی کنید.');
+   }finally{
+    this.busy=false;
+   }
+  },
+
+  async logout(){
+   this.role='';
+   this.view='home';
+   this.modal='';
+   try{await axios.post('api/logout')}catch(e){}
+   location.reload();
+  },
+  fail(e){this.err=e.response?.status==429?'تلاش زیاد بود، چند دقیقه بعد دوباره امتحان کنید.':e.response?.data?.message||'خطا در ارتباط با سرور'},
+  async login(){this.err='';const phone=this.digits(this.phone);try{if(this.step==1){await axios.post('api/otp',{phone});this.step=2;this.code=''}else{await axios.post('api/verify',{phone,code:this.digits(this.code)});await this.pull();this.modal=''}}catch(e){this.fail(e)}},
+  async enter(){this.err='';try{await axios.post('api/admin',{me:this.me,password:this.pw});this.pw='';await this.pull();this.tab=0;this.modal=''}catch(e){this.fail(e)}},
+  async setPw(){try{await axios.post('api/password',{password:this.newPw});this.newPw='';this.notify('رمز شما تغییر کرد')}catch(e){this.notify('رمز باید حداقل ۸ نویسه باشد')}},
+  async upload(e,m){
+   const f=e.target.files[0];if(!f)return;
+   const b=new FormData();
+   b.append('image',f);
+   b.append('month',m);
+   b.append('student',this.sid);
+   try{await axios.post('api/receipt',b);await this.pull();this.notify('فیش ارسال شد و منتظر تأیید است')}
+   catch(e){this.notify(e.response?.data?.message||'ارسال فیش ناموفق بود (حداکثر ۵ مگابایت)')}
+  },
+  sendWeekly(){
+   const at=this.clock;
+   this.students.filter(u=>u.sms&&!u.susp).forEach(u=>{
+    const v=this.days.slice(0,(this.days[0].w+1)%7+1).map(d=>[this.get(u.id,d.i),d.i]).filter(x=>x[0].length);
+    const h=Math.round(v.reduce((t,x)=>t+this.span(x[0],x[1]),0)/60);
+    this.sms.unshift({id:this.uid(),name:u.name,type:'خلاصه‌ی هفتگی',to:this.nums(u).join('، '),at,st:'در صف',args:[u.name,String(v.length),String(h)]});
+   });
+   this.weekly=this.days[0].full;
+  }
+ };
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+</html>

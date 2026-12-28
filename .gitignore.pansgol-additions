@@ -1,0 +1,8 @@
+# این خطوط را به .gitignore ریشه‌ی پروژه لاراول اضافه کنید
+# تا داده‌های دانش‌آموزان و فیش‌های شهریه هرگز روی گیت‌هاب آپلود نشوند.
+
+/storage/app/pansgol.json
+/storage/app/pansgol.json.lock
+/storage/app/pansgol.json.tmp
+/storage/app/private/receipts/
+/storage/app/receipts/
