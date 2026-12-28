@@ -67,14 +67,15 @@ textarea:focus{outline:0;border-color:var(--deep)}
  <h2 class="text-lg font-bold shrink-0">چطور کار می‌کند؟</h2>
  <template x-for="(x,i) in [['ثبت ورود','مراقب، ساعت ورود فرزندتان را ثبت می‌کند.'],['پیامک فوری','خبر ورود و خروج به شماره‌ی والدین فرستاده می‌شود.'],['همراهی لحظه‌ای','در پنل می‌بینید الان وقت چیست و فعالیت بعدی کدام است.'],['گزارش هفتگی','روزها و ساعت‌های حضور هر هفته را یک‌جا می‌بینید.']]"><div class="card reveal p-4 flex gap-3 shrink-0"><b class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white" style="background:var(--deep)" x-text="fa(i+1)"></b><div><b x-text="x[0]"></b><p class="m text-xs leading-6" x-text="x[1]"></p></div></div></template>
  <div class="grid grid-cols-2 gap-3 shrink-0"><template x-for="x in [['🗓️','برنامه‌ی اتاق'],['📣','اطلاعیه‌ها'],['💳','ثبت فیش شهریه'],['👤','مراقب حاضر']]"><div class="card reveal p-4 text-center"><div class="text-2xl" x-text="x[0]"></div><small x-text="x[1]"></small></div></template></div>
- <footer class="rounded-3xl p-5 text-white text-center shrink-0 grid gap-2" style="background:#1f5c45">
+  <footer class="rounded-3xl p-5 text-white text-center shrink-0 grid gap-2" style="background:#1f5c45">
   <b>سالن مطالعاتی گلستان</b>
   <a href="tel:09188696757" dir="ltr">09188696757</a>
   <small>هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷</small>
-  <!-- ENAMAD_CONTACT_START: نشانی، تلفن ثابت و ایمیل واقعی را پیش از ثبت اینماد جایگزین کنید -->
+  <!-- ENAMAD_CONTACT_START -->
   <div class="text-[11px] opacity-85 leading-5 grid gap-0.5 pt-2 border-t border-white/20">
-   <p>آدرس: [نشانی دقیق سالن مطالعاتی گلستان]</p>
-   <p>تلفن ثابت / ایمیل: [تلفن ثابت یا ایمیل پشتیبانی]</p>
+   <p>آدرس: گلستان</p>
+   <p>تماس: <a href="tel:09188696757" dir="ltr" class="underline">09188696757</a></p>
+   <!-- اختیاری: در صورت نیاز اینماد، ایمیل واقعی را اینجا اضافه کنید -->
   </div>
   <!-- ENAMAD_CONTACT_END -->
   <!-- ENAMAD_BADGE_START: کد رسمی نماد اعتماد الکترونیکی (اینماد) را دقیقاً اینجا قرار دهید -->
@@ -88,6 +89,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
    <button @click="pw='';err='';modal='who'">ورود مدیریت</button>
   </div>
  </footer>
+
 </section>
 </template>
 
