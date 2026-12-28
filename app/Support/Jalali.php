@@ -88,10 +88,10 @@ class Jalali
             'jy' => $jy,
             'jm' => $jm,
             'jd' => $jd,
-            'month' => "$jyFa $monthName",
-            'monthAlt' => "$monthName $jyFa",
-            'full' => "$weekday $jdFa $monthName",
-            'at' => "$weekday $jdFa $monthName، $time",
+            'month' => "{$jyFa} {$monthName}",
+            'monthAlt' => "{$monthName} {$jyFa}",
+            'full' => "{$weekday} {$jdFa} {$monthName}",
+            'at' => "{$weekday} {$jdFa} {$monthName}، {$time}",
         ];
     }
 
