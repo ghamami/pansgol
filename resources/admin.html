@@ -29,6 +29,18 @@ body{font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(60% 45% 
 .tab-btn{padding:.55rem .95rem;border-radius:.8rem;font-size:.86rem;font-weight:600;color:var(--mute);white-space:nowrap}
 .tab-btn.on{background:var(--brand);color:#fff}
 [x-cloak]{display:none!important}
+@media print{
+ body{background:#fff!important;color:#000!important}
+ header,.no-print,.toast-wrap{display:none!important}
+ .print-only{display:block!important}
+ main{max-width:100%!important;padding:0!important}
+ .panel{border:1px solid #cbd5d1!important;box-shadow:none!important;border-radius:0!important}
+ table{font-size:11px!important}
+ th,td{padding:6px 8px!important;border:1px solid #dce5e0!important}
+ .badge{border:1px solid #aaa!important;background:#fff!important;color:#000!important}
+}
+.print-only{display:none}
+
 </style>
 </head>
 <body>
@@ -106,6 +118,7 @@ body{font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(60% 45% 
     <div class="max-w-6xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
      <button class="tab-btn" :class="tab=='dashboard'&&'on'" @click="tab='dashboard'">داشبورد و آمار</button>
      <button class="tab-btn" :class="tab=='students'&&'on'" @click="tab='students'">دانش‌آموزان و شهریه</button>
+     <button class="tab-btn" :class="tab=='reports'&&'on'" @click="tab='reports';loadReport()">گزارش تردد</button>
      <button class="tab-btn" :class="tab=='cms'&&'on'" @click="tab='cms'">ویرایش صفحه اصلی</button>
      <button class="tab-btn" :class="tab=='security'&&'on'" @click="tab='security'">امنیت و رمز عبور</button>
     </div>
@@ -260,6 +273,102 @@ body{font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(60% 45% 
      </div>
     </section>
 
+    <!-- TAB: ATTENDANCE REPORT -->
+    <section x-show="tab=='reports'" class="grid gap-4">
+     <div class="print-only mb-2">
+      <h1 class="text-xl font-extrabold">گزارش تردد پانسیون گلستان</h1>
+      <p class="text-xs mt-1" x-text="report.rangeLabel"></p>
+     </div>
+
+     <div class="panel p-4 grid gap-3 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+       <div class="flex flex-wrap gap-1.5">
+        <template x-for="rg in [['day','روزانه'],['week','هفتگی'],['month','ماهانه']]">
+         <button class="btn-alt text-xs !py-1.5 !px-3.5" :style="reportFilter.range==rg[0]?'background:var(--brand);color:#fff;border-color:var(--brand)':''" @click="reportFilter.range=rg[0];loadReport()" x-text="rg[1]"></button>
+        </template>
+       </div>
+       <div class="flex flex-wrap gap-2">
+        <button class="btn-alt text-xs !py-1.5 !px-3" @click="exportReportCsv()" :disabled="!(report.rows||[]).length">دانلود CSV (اکسل)</button>
+        <button class="btn text-xs !py-1.5 !px-3" @click="window.print()" :disabled="!(report.rows||[]).length">چاپ گزارش (A4)</button>
+       </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-2.5">
+       <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+        تاریخ مبنا (میلادی / روز انتخابی)
+        <input type="date" class="inp !py-2 text-xs" dir="ltr" x-model="reportFilter.date" @change="loadReport()">
+       </label>
+       <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+        فیلتر دانش‌آموز
+        <select class="inp !py-2 text-xs" x-model="reportFilter.studentId" @change="loadReport()">
+         <option value="">همه‌ی دانش‌آموزان</option>
+         <template x-for="s in students" :key="'rf-'+s.id">
+          <option :value="s.id" x-text="s.name"></option>
+         </template>
+        </select>
+       </label>
+       <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+        فیلتر اتاق
+        <select class="inp !py-2 text-xs" x-model="reportFilter.room" @change="loadReport()">
+         <option value="">همه‌ی اتاق‌ها</option>
+         <option value="A">اتاق A</option>
+         <option value="B">اتاق B</option>
+         <option value="C">اتاق C</option>
+         <option value="D">اتاق D</option>
+        </select>
+       </label>
+      </div>
+     </div>
+
+     <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <div class="panel p-3 text-center"><small class="text-[11px] text-[var(--mute)] block">کل ردیف‌ها</small><b class="text-lg" x-text="fa(report.summary?.totalRows||0)"></b></div>
+      <div class="panel p-3 text-center"><small class="text-[11px] text-[var(--mute)] block">حاضر / در سالن</small><b class="text-lg" style="color:var(--brand-2)" x-text="fa(report.summary?.presentCount||0)"></b></div>
+      <div class="panel p-3 text-center"><small class="text-[11px] text-[var(--mute)] block">تأخیر</small><b class="text-lg" style="color:var(--warn)" x-text="fa(report.summary?.lateCount||0)"></b></div>
+      <div class="panel p-3 text-center"><small class="text-[11px] text-[var(--mute)] block">مرخصی / غایب</small><b class="text-lg" style="color:var(--bad)" x-text="fa(report.summary?.leaveCount||0)+' / '+fa(report.summary?.absentCount||0)"></b></div>
+      <div class="panel p-3 text-center col-span-2 sm:col-span-1"><small class="text-[11px] text-[var(--mute)] block">مجموع ساعات</small><b class="text-lg" style="color:var(--brand)" x-text="fa(report.summary?.totalHours||0)+' ساعت'"></b></div>
+     </div>
+
+     <div class="panel overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-[var(--line)] bg-[#f8fbf9] flex items-center justify-between gap-2 text-xs">
+       <b x-text="report.rangeLabel||'گزارش تردد'"></b>
+       <span class="text-[var(--mute)]" x-show="reportLoading">در حال بارگذاری...</span>
+      </div>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm text-right">
+        <thead class="bg-[#f3f7f5] text-xs text-[var(--mute)] border-b border-[var(--line)]">
+         <tr>
+          <th class="p-3 font-semibold">تاریخ</th>
+          <th class="p-3 font-semibold">دانش‌آموز</th>
+          <th class="p-3 font-semibold">اتاق</th>
+          <th class="p-3 font-semibold">ورود</th>
+          <th class="p-3 font-semibold">خروج</th>
+          <th class="p-3 font-semibold">مدت حضور</th>
+          <th class="p-3 font-semibold">وضعیت</th>
+         </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--line)]">
+         <template x-for="(row,idx) in report.rows||[]" :key="row.date+'-'+row.studentId+'-'+idx">
+          <tr class="hover:bg-[#fafcfb]">
+           <td class="p-3 whitespace-nowrap text-xs" x-text="row.jalaliDate"></td>
+           <td class="p-3 whitespace-nowrap font-semibold" x-text="row.name"></td>
+           <td class="p-3 whitespace-nowrap"><span class="badge b-mute" x-text="row.room"></span></td>
+           <td class="p-3 whitespace-nowrap text-xs" dir="ltr" x-text="row.in"></td>
+           <td class="p-3 whitespace-nowrap text-xs" dir="ltr" x-text="row.out"></td>
+           <td class="p-3 whitespace-nowrap text-xs" x-text="row.durationLabel"></td>
+           <td class="p-3 whitespace-nowrap">
+            <span class="badge" :class="reportBadgeClass(row.status)" x-text="row.status"></span>
+           </td>
+          </tr>
+         </template>
+         <tr x-show="!reportLoading&&!(report.rows||[]).length">
+          <td colspan="7" class="p-8 text-center text-sm text-[var(--mute)]">برای بازه و فیلتر انتخاب‌شده رکوردی پیدا نشد.</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section>
+
     <!-- TAB: HOMEPAGE CMS -->
     <section x-show="tab=='cms'" class="grid gap-4 max-w-2xl">
      <form @submit.prevent="saveSite()" class="panel p-5 grid gap-4">
@@ -349,6 +458,9 @@ function adminApp(){
   search:'',
   filter:'all',
   receiptModal:null,
+  reportLoading:false,
+  reportFilter:{range:'day',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'}),studentId:'',room:''},
+  report:{rangeLabel:'',summary:{totalRows:0,presentCount:0,lateCount:0,leaveCount:0,absentCount:0,totalHours:0},rows:[]},
   siteForm:{
    brandTitle:'پانسیون هوشمند گلستان',
    brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',
@@ -447,6 +559,49 @@ function adminApp(){
    }catch(e){
     this.notify(e.response?.data?.message||'بروزرسانی پرداخت ناموفق بود.');
    }
+  },
+
+  reportBadgeClass(st){
+   if(st==='حاضر'||st==='در سالن')return 'b-ok';
+   if(st==='تأخیر'||st==='مرخصی')return 'b-warn';
+   return 'b-bad';
+  },
+
+  async loadReport(){
+   this.reportLoading=true;
+   try{
+    const params={range:this.reportFilter.range,date:this.reportFilter.date};
+    if(this.reportFilter.studentId!=='')params.studentId=this.reportFilter.studentId;
+    if(this.reportFilter.room!=='')params.room=this.reportFilter.room;
+    const {data:r}=await axios.get('/api/owner/attendance-report',{params});
+    this.report=r;
+   }catch(e){
+    this.notify(e.response?.data?.message||'دریافت گزارش تردد ناموفق بود.');
+   }finally{
+    this.reportLoading=false;
+   }
+  },
+
+  exportReportCsv(){
+   const rows=this.report.rows||[];
+   if(!rows.length)return;
+   const esc=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+   const header=['تاریخ شمسی','تاریخ میلادی','نام دانش‌آموز','اتاق','ورود','خروج','مدت حضور','وضعیت'];
+   const lines=[header.map(esc).join(',')];
+   rows.forEach(r=>{
+    lines.push([r.jalaliDate,r.date,r.name,r.room,r.in,r.out,r.durationLabel,r.status].map(esc).join(','));
+   });
+   const bom='\uFEFF';
+   const blob=new Blob([bom+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=`pansgol-attendance-${this.reportFilter.range}-${this.reportFilter.date}.csv`;
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+   URL.revokeObjectURL(url);
+   this.notify('فایل CSV با پشتیبانی کامل از اکسل دانلود شد.');
   },
 
   async saveSite(){

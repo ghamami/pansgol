@@ -466,3 +466,233 @@ Route::post('/api/owner/site', function (Request $r) use ($requireOwner, $ownerD
 
     return ['ok' => true, 'site' => $clean];
 });
+$attendanceReportHandler = function (Request $r) {
+    $guard = session('guard');
+    $isStaff = (bool) session('owner') || $guard === 0 || $guard === 1;
+    abort_unless($isStaff, 401, 'دسترسی به گزارش تردد فقط برای مدیریت و مراقب مجاز است.');
+
+    $range = (string) $r->query('range', 'day');
+    if (!in_array($range, ['day', 'week', 'month'], true)) {
+        $range = 'day';
+    }
+
+    $studentFilter = $r->query('studentId', '');
+    $hasStudentFilter = $studentFilter !== '' && $studentFilter !== null;
+    $studentIdFilter = $hasStudentFilter ? (int) $studentFilter : null;
+
+    $roomFilter = strtoupper(trim((string) $r->query('room', '')));
+    if (!in_array($roomFilter, ['A', 'B', 'C', 'D'], true)) {
+        $roomFilter = '';
+    }
+
+    $now = now('Asia/Tehran');
+    $todayIso = $now->toDateString();
+    $nowMin = $now->hour * 60 + $now->minute;
+
+    $dateParam = trim((string) $r->query('date', $todayIso));
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dateParam)) {
+        try {
+            $endDate = \Carbon\Carbon::createFromFormat('Y-m-d', $dateParam, 'Asia/Tehran')->startOfDay();
+        } catch (\Throwable $e) {
+            $endDate = $now->copy()->startOfDay();
+        }
+    } else {
+        $endDate = $now->copy()->startOfDay();
+    }
+
+    $windowDays = $range === 'day' ? 1 : ($range === 'week' ? 7 : 30);
+    $startDate = $endDate->copy()->subDays($windowDays - 1);
+
+    $dates = [];
+    for ($i = 0; $i < $windowDays; $i++) {
+        $dObj = $endDate->copy()->subDays($i);
+        $parts = Jalali::nowParts($dObj);
+        $dates[] = [
+            'iso' => $dObj->toDateString(),
+            'jalali' => $parts['full'],
+            'jalaliFull' => "{$parts['full']}، {$parts['month']}",
+            'isFriday' => $dObj->isFriday(),
+        ];
+    }
+
+    $fmtTime = fn (int $m): string => sprintf('%02d:%02d', intdiv($m, 60), $m % 60);
+    $fmtDur = function (int $m): string {
+        if ($m <= 0) {
+            return '-';
+        }
+        $h = intdiv($m, 60);
+        $mi = $m % 60;
+        if ($h > 0 && $mi > 0) {
+            return Jalali::faDigits($h).' ساعت و '.Jalali::faDigits($mi).' دقیقه';
+        }
+        if ($h > 0) {
+            return Jalali::faDigits($h).' ساعت';
+        }
+        return Jalali::faDigits($mi).' دقیقه';
+    };
+    $parseMin = function (string $t): ?int {
+        if (!preg_match('/^(\d{2}):(\d{2})$/', trim($t), $m)) {
+            return null;
+        }
+        $h = (int) $m[1];
+        $mi = (int) $m[2];
+        if ($h > 23 || $mi > 59) {
+            return null;
+        }
+        return $h * 60 + $mi;
+    };
+
+    $startParts = Jalali::nowParts($startDate);
+    $endParts = Jalali::nowParts($endDate);
+    $rangeLabel = $windowDays === 1
+        ? "{$endParts['full']} ({$endParts['month']})"
+        : "از {$startParts['full']} تا {$endParts['full']} ({$endParts['month']})";
+
+    return Store::run(function (&$d) use (
+        $range, $rangeLabel, $dates, $todayIso, $nowMin,
+        $hasStudentFilter, $studentIdFilter, $roomFilter,
+        $fmtTime, $fmtDur, $parseMin
+    ) {
+        $x = $d['data'] ?? [];
+        $studentsRaw = is_array($x['students'] ?? null) ? $x['students'] : [];
+        $ov = is_array($x['ov'] ?? null) ? $x['ov'] : [];
+        $leave = is_array($x['leave'] ?? null) ? $x['leave'] : [];
+        $absLog = is_array($d['abs'] ?? null) ? $d['abs'] : [];
+
+        $rows = [];
+        $presentCount = 0;
+        $lateCount = 0;
+        $leaveCount = 0;
+        $absentCount = 0;
+        $inHallCount = 0;
+        $totalMinutes = 0;
+
+        foreach ($dates as $dt) {
+            $iso = $dt['iso'];
+            $isFuture = $iso > $todayIso;
+
+            foreach ($studentsRaw as $s) {
+                if (!is_array($s) || !isset($s['id'])) {
+                    continue;
+                }
+                $sid = (int) $s['id'];
+                $room = strtoupper((string) ($s['room'] ?? 'A'));
+
+                if ($hasStudentFilter && $sid !== $studentIdFilter) {
+                    continue;
+                }
+                if ($roomFilter !== '' && $room !== $roomFilter) {
+                    continue;
+                }
+                if ($isFuture) {
+                    continue;
+                }
+
+                $sessions = is_array($ov["{$sid}-{$iso}"] ?? null) ? $ov["{$sid}-{$iso}"] : [];
+                $onLeave = !empty($leave["{$sid}:{$iso}"]);
+                $dueMin = $parseMin((string) ($s['due'] ?? '08:15'));
+                $absMin = $parseMin((string) ($s['absAt'] ?? '10:30'));
+                $absLogged = !empty($absLog[$iso][$sid]);
+
+                $inStr = '-';
+                $outStr = '-';
+                $durMin = 0;
+                $status = 'غایب';
+
+                if (!empty($sessions)) {
+                    $firstIn = null;
+                    $lastOut = null;
+                    $openNow = false;
+
+                    foreach ($sessions as $pair) {
+                        if (!is_array($pair) || !isset($pair[0])) {
+                            continue;
+                        }
+                        $a = (int) $pair[0];
+                        $bRaw = $pair[1] ?? null;
+                        if ($firstIn === null || $a < $firstIn) {
+                            $firstIn = $a;
+                        }
+                        if ($bRaw === null) {
+                            $openNow = true;
+                            if ($iso === $todayIso && $nowMin > $a) {
+                                $durMin += ($nowMin - $a);
+                            }
+                        } else {
+                            $b = (int) $bRaw;
+                            $lastOut = $b;
+                            if ($b > $a) {
+                                $durMin += ($b - $a);
+                            }
+                        }
+                    }
+
+                    if ($firstIn !== null) {
+                        $inStr = $fmtTime($firstIn);
+                    }
+                    $outStr = $openNow ? 'در سالن' : ($lastOut !== null ? $fmtTime($lastOut) : '-');
+
+                    $isLate = ($dueMin !== null && $firstIn !== null && $firstIn > $dueMin);
+                    if ($openNow && $iso === $todayIso) {
+                        $status = $isLate ? 'تأخیر' : 'در سالن';
+                        $inHallCount++;
+                        if ($isLate) {
+                            $lateCount++;
+                        } else {
+                            $presentCount++;
+                        }
+                    } elseif ($isLate) {
+                        $status = 'تأخیر';
+                        $lateCount++;
+                    } else {
+                        $status = 'حاضر';
+                        $presentCount++;
+                    }
+                    $totalMinutes += $durMin;
+                } elseif ($onLeave) {
+                    $status = 'مرخصی';
+                    $leaveCount++;
+                } elseif ($dt['isFriday']) {
+                    continue;
+                } elseif (!$absLogged && $iso === $todayIso && $absMin !== null && $nowMin < $absMin) {
+                    continue;
+                } else {
+                    $status = 'غایب';
+                    $absentCount++;
+                }
+
+                $rows[] = [
+                    'date' => $iso,
+                    'jalaliDate' => $dt['jalali'],
+                    'studentId' => $sid,
+                    'name' => (string) ($s['name'] ?? ''),
+                    'room' => $room,
+                    'in' => $inStr,
+                    'out' => $outStr,
+                    'durationMin' => $durMin,
+                    'durationLabel' => $fmtDur($durMin),
+                    'status' => $status,
+                ];
+            }
+        }
+
+        return [
+            'range' => $range,
+            'rangeLabel' => $rangeLabel,
+            'endDate' => !empty($dates) ? $dates[0]['iso'] : $todayIso,
+            'summary' => [
+                'totalRows' => count($rows),
+                'presentCount' => $presentCount,
+                'inHallCount' => $inHallCount,
+                'lateCount' => $lateCount,
+                'leaveCount' => $leaveCount,
+                'absentCount' => $absentCount,
+                'totalHours' => round($totalMinutes / 60, 1),
+            ],
+            'rows' => $rows,
+        ];
+    });
+};
+
+Route::get('/api/owner/attendance-report', $attendanceReportHandler);
+Route::get('/api/attendance-report', $attendanceReportHandler);

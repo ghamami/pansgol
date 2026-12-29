@@ -59,6 +59,21 @@ textarea:focus{outline:0;border-color:var(--deep)}
 @keyframes float{50%{transform:translateY(-8px)}}
 @supports (animation-timeline:view()){.reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes tourFadeIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes tourPulseRing{0%,100%{box-shadow:0 0 0 0 rgba(46,139,104,.55),0 0 0 4px rgba(46,139,104,.25)}50%{box-shadow:0 0 0 8px rgba(46,139,104,.0),0 0 0 5px rgba(46,139,104,.55)}}
+.tour-card{animation:tourFadeIn .32s cubic-bezier(.2,.9,.25,1.08)}
+.tour-spot{position:relative;z-index:45!important;border-radius:1.4rem;animation:tourPulseRing 1.6s ease-in-out infinite;background:#fff}
+.print-only-sup{display:none}
+@media print{
+ html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important}
+ main{height:auto!important;max-width:100%!important;padding:0!important;overflow:visible!important}
+ header,nav,.no-print-sup{display:none!important}
+ .print-only-sup{display:block!important;margin-bottom:8px}
+ .sup-rep-wrap,.sup-rep-scroll{overflow:visible!important;height:auto!important;max-height:none!important}
+ .card{background:#fff!important;border:1px solid #cbd5d1!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important}
+ .sup-rep-table th,.sup-rep-table td{border:1px solid #cfd8d3!important;padding:6px!important;font-size:11px!important}
+}
+
 </style>
 </head>
 <body>
@@ -106,7 +121,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
 <template x-if="view!='home'">
 <header class="flex justify-between items-center gap-2">
  <div class="min-w-0"><b class="text-xl block truncate" x-text="view=='parent'?(S().name||'والدین'):'امروز'"></b><p class="m text-xs" x-text="days[0].full+'، '+hm(clock)"></p></div>
- <div class="flex gap-2 shrink-0"><button class="btn alt !py-1.5 text-xs" x-show="view=='admin'" @click="modal='hset'">⚙️ تنظیمات</button><button class="btn alt !py-1.5 text-xs" @click="logout()">خروج</button></div>
+ <div class="flex gap-2 shrink-0"><button class="btn alt !p-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold" x-show="view=='parent'" aria-label="راهنمای استفاده" title="راهنمای پنل" @click="tourReplayPrompt=true">i</button><button class="btn alt !py-1.5 text-xs" x-show="view=='admin'" @click="modal='hset'">⚙️ تنظیمات</button><button class="btn alt !py-1.5 text-xs" @click="logout()">خروج</button></div>
 </header>
 </template>
 
@@ -124,8 +139,8 @@ textarea:focus{outline:0;border-color:var(--deep)}
  <div class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6" x-show="locked()" style="background:#10291f66;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)"><div class="rounded-3xl p-6 text-white text-center grid gap-3 w-full max-w-sm" style="background:var(--bad)"><b class="text-xl">شهریه‌ی دانش‌آموز شما پرداخت نشده</b><p x-text="payOf(sid)?'فیش دریافت شد. پنل بعد از تأیید مدیریت باز می‌شود.':(serverMonth||months[0])+'، برای ادامه فیش را ارسال کنید.'"></p><b class="text-sm" x-show="feeText()" x-text="'مبلغ شهریه: '+feeText()"></b><button class="btn alt" @click="modal='pay'">پرداخت شهریه</button></div><button class="text-white text-xs underline" @click="logout()">خروج از حساب</button></div>
  <template x-if="!locked()">
   <div class="flex flex-col gap-3">
-   <button class="card p-3 text-right flex gap-2" x-show="myNews().length" @click="modal='news'"><span>📣</span><span class="truncate flex-1" x-text="myNews()[0]?.t"></span></button>
-   <div class="flex justify-center shrink-0">
+   <button data-tour="news" :class="tourActive&&tourStep==4&&'tour-spot'" class="card p-3 text-right flex gap-2" x-show="myNews().length" @click="modal='news'"><span>📣</span><span class="truncate flex-1" x-text="myNews()[0]?.t"></span></button>
+   <div data-tour="dial" :class="tourActive&&tourStep==1&&'tour-spot p-1'" class="flex justify-center shrink-0">
     <div class="relative w-full aspect-square select-none" style="max-width:min(100%,44dvh);touch-action:none;-webkit-touch-callout:none" @pointerdown="ring($event)" @pointermove="ring($event)" @pointerup="tip=null;peek=false" @pointerleave="tip=null;peek=false" @pointercancel="tip=null;peek=false" @contextmenu.prevent>
      <div class="absolute inset-0" x-html="dial()"></div>
      <div class="absolute rounded-full flex flex-col items-center justify-center text-center bg-white" style="inset:13%;box-shadow:0 20px 45px -20px #1d6b4e80">
@@ -138,7 +153,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
    <small class="m text-center shrink-0">برای دیدن هر فعالیت، انگشت را روی حلقه بکشید</small>
    <div class="grid grid-cols-2 gap-2 shrink-0"><div class="card p-3"><small class="m">فعالیت بعدی</small><br><b x-text="next()?next()[2]+' '+hm(next()[0]):'پایان برنامه'"></b></div><div class="card p-3"><small class="m">مراقب</small><br><b x-text="duty===null?'—':sup[duty]?.[0]||'—'"></b></div></div>
    <div class="card p-3 flex justify-between shrink-0"><small class="m">حضور این هفته</small><b x-text="week(sid)"></b></div>
-   <div class="grid grid-cols-4 gap-2"><button class="btn alt !py-3" @click="modal='pay'">شهریه</button><button class="btn !py-3" @click="modal='today'">تردد</button><button class="btn alt !py-3" @click="modal='plan'">برنامه</button><button class="btn alt !py-3" @click="modal='call'">تماس</button></div>
+   <div data-tour="actions" :class="tourActive&&(tourStep==3||tourStep==5)&&'tour-spot p-1'" class="grid grid-cols-4 gap-2"><button class="btn alt !py-3" @click="modal='pay'">شهریه</button><button class="btn !py-3" @click="modal='today'">تردد</button><button class="btn alt !py-3" @click="modal='plan'">برنامه</button><button class="btn alt !py-3" @click="modal='call'">تماس</button></div>
   </div>
  </template>
 </section>
@@ -146,7 +161,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
 
 <template x-if="view=='admin'">
 <section class="in flex-1 min-h-0 flex flex-col gap-3">
- <div class="card p-3 flex items-center justify-between gap-2"><span><small class="m" x-text="'شما: '+sup[me][0]"></small><br><b x-text="duty===null?'شیفت آزاد است':'مراقب: '+sup[duty][0]"></b></span>
+ <div class="card p-3 flex items-center justify-between gap-2 no-print-sup" x-show="tab!=4"><span><small class="m" x-text="'شما: '+sup[me][0]"></small><br><b x-text="duty===null?'شیفت آزاد است':'مراقب: '+sup[duty][0]"></b></span>
   <button class="btn hold !py-2 text-xs" x-show="duty===null||duty==me" x-text="duty===null?'نگه دارید: تحویل گرفتن':'نگه دارید: واگذاری شیفت'" :class="holding=='sh'&&'on'" x-bind="H('sh',()=>shift())"></button></div>
  <button class="m text-xs underline" x-show="tab==0" @click="span_=7;modal='shifts'">گزارش ساعت شیفت‌ها</button>
  <div x-show="tab==0" class="grid grid-cols-2 gap-3">
@@ -175,7 +190,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
    </div>
   </template>
  </div>
- <nav class="seg"><template x-for="(n,i) in ['تردد','دانش‌آموزان','پیام‌ها','شهریه']"><button :class="tab==i&&'on'" @click="tab=i;q=''" x-text="n"></button></template></nav>
+ <nav class="seg text-[11px]"><template x-for="(n,i) in ['تردد','دانش‌آموزان','پیام‌ها','شهریه','گزارش']"><button class="px-1 whitespace-nowrap" :class="tab==i&&'on'" @click="tab=i;q='';if(i==4)loadSupReport()" x-text="n"></button></template></nav>
 </section>
 </template>
 
@@ -334,6 +349,71 @@ textarea:focus{outline:0;border-color:var(--deep)}
  <button class="rounded-xl px-3 py-2 text-xs font-bold shrink-0" style="background:#fff;color:#1f5c45" x-show="!isIOS" @click="triggerInstall()">نصب اپلیکیشن</button>
  <button class="rounded-full w-7 h-7 flex items-center justify-center text-base leading-none shrink-0" style="background:#ffffff24" aria-label="بستن" @click="pwaDismissed=true">×</button>
 </div>
+
+<!-- Parent Tour Replay Confirmation Modal -->
+<div x-show="tourReplayPrompt" x-transition.opacity class="fixed inset-0 z-50 flex items-center justify-center p-4 no-print-sup" style="background:#0c221970;backdrop-filter:blur(6px)" @click.self="tourReplayPrompt=false">
+ <div class="card tour-card w-full max-w-xs p-5 grid gap-3 text-center">
+  <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-white text-xl font-extrabold" style="background:var(--deep)">i</div>
+  <b class="text-base">می‌خواهید دوباره تور آموزشی را مشاهده کنید؟</b>
+  <p class="m text-xs leading-6">تمامی بخش‌های پنل و شرایط ارسال پیامک‌ها به‌صورت گام‌به‌گام نمایش داده می‌شوند.</p>
+  <div class="grid grid-cols-2 gap-2 pt-1">
+   <button class="btn alt !py-2.5 text-xs" @click="tourReplayPrompt=false">انصراف</button>
+   <button class="btn !py-2.5 text-xs" @click="startTour(true)">بله، شروع تور</button>
+  </div>
+ </div>
+</div>
+
+<!-- Animated Interactive Parent Onboarding Tour -->
+<div x-show="tourActive&&view=='parent'" x-transition.opacity class="fixed inset-0 z-50 flex flex-col justify-end p-3 sm:items-center sm:justify-center no-print-sup" style="background:#0b231a7a;backdrop-filter:blur(4px)">
+ <div class="card tour-card w-full max-w-sm p-5 grid gap-3.5 max-h-[86dvh] overflow-y-auto" style="border:1.5px solid #2e8b6844">
+  <div class="grid gap-2">
+   <div class="flex items-center justify-between text-[11px] m">
+    <b style="color:var(--deep)" x-text="'گام '+fa(tourStep+1)+' از '+fa(tourSteps.length)"></b>
+    <div class="flex gap-1">
+     <template x-for="(_,idx) in tourSteps" :key="'td-'+idx">
+      <span class="h-1.5 rounded-full transition-all" :class="idx==tourStep?'w-5':'w-1.5'" :style="idx<=tourStep?'background:var(--deep)':'background:#d1e3da'"></span>
+     </template>
+    </div>
+   </div>
+   <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:#e6f1eb">
+    <div class="h-full rounded-full transition-all duration-300" style="background:linear-gradient(90deg,#1f5c45,#3a9d77)" :style="'width:'+((tourStep+1)/tourSteps.length*100)+'%'"></div>
+   </div>
+  </div>
+
+  <div class="grid gap-2">
+   <div class="flex items-center gap-2.5">
+    <span class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shrink-0" style="background:#e8f5ee" x-text="tourSteps[tourStep].icon"></span>
+    <b class="text-base leading-6" x-text="tourSteps[tourStep].title"></b>
+   </div>
+   <p class="m text-xs leading-6" x-text="tourSteps[tourStep].desc"></p>
+
+   <template x-if="tourStep==2">
+    <div class="grid gap-1.5 pt-1">
+     <template x-for="item in tourSmsRules" :key="item[1]">
+      <div class="flex items-start gap-2 rounded-xl p-2 text-xs" style="background:#f4faf7;border:1px solid #d9ebe2">
+       <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 text-white" :style="'background:'+item[0]" x-text="item[1]"></span>
+       <span class="leading-5" x-text="item[2]"></span>
+      </div>
+     </template>
+    </div>
+   </template>
+
+   <template x-if="tourStep==5">
+    <div class="rounded-xl p-3 text-xs leading-6" style="background:#fff8e8;border:1px solid #ecd194;color:#6c4c0a">
+     <b class="block" x-text="'مهلت پرداخت ماهانه: تا '+fa(payDay())+'م هر ماه'"></b>
+     <span x-show="feeText()" x-text="'شهریه‌ی ثبت‌شده‌ی دانش‌آموز شما: '+feeText()"></span>
+     <span x-show="!feeText()">پس از واریز، تصویر فیش را از بخش «شهریه» ارسال کنید تا پس از تأیید مدیریت، دسترسی کامل باز بماند.</span>
+    </div>
+   </template>
+  </div>
+
+  <div class="flex items-center gap-2 pt-1">
+   <button class="btn alt !py-2.5 text-xs shrink-0" x-show="tourStep>0" @click="tourPrev()">قبلی</button>
+   <button class="btn flex-1 !py-2.5 text-xs" x-show="tourStep<tourSteps.length-1" @click="tourNext()">بعدی</button>
+   <button class="btn hold flex-1 !py-3 text-xs" x-show="tourStep==tourSteps.length-1" :class="holding=='tour'&&'on'" x-bind="H('tour',()=>finishTour())">نگه دارید: متوجه شدم و تایید می‌کنم</button>
+  </div>
+ </div>
+</div>
 </main>
 <script>
 const HIST=`<div class="h-full flex flex-col gap-3">
@@ -378,7 +458,7 @@ function app(){
   sup:[['رضا قره‌تپه','09397791191','۷ تا ۱۷'],['باربد عربی','09923367500','۱۷ به بعد']],
   win:[[465,495],[600,630],[810,840],[885,900],[960,975],[1090,1110],[1215,1230],[1320,1320]],
   titles:{shifts:'ساعت شیفت مراقب‌ها',news:'اطلاعیه‌ها',newsNew:'اطلاعیه‌ی جدید',missing:'خروج ثبت نشده',today:'تردد امروز',login:'ورود والدین',rec:'ثبت تردد',hist:'سابقه‌ی تردد',fix:'جزئیات روز',hset:'تنظیمات',who:'ورود مراقب',pay:'شهریه',notes:'یادداشت مدیر',edit:'تنظیمات دانش‌آموز',late:'هنوز نیامده‌اند',plan:'برنامه‌ی امروز',call:'تماس',rules:'قوانین و حریم خصوصی'},
-  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,site:{brandTitle:'پانسیون هوشمند گلستان',brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',footerTitle:'سالن مطالعاتی گلستان',footerPhone:'09188696757',footerHours:'هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷',footerAddress:'گلستان',noticeBanner:''},isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
+  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,supRepLoading:false,supRepFilter:{range:'day',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'}),studentId:'',room:''},supReport:{rangeLabel:'',summary:{totalRows:0,presentCount:0,lateCount:0,leaveCount:0,absentCount:0,totalHours:0},rows:[]},tourActive:false,tourReplayPrompt:false,tourStep:0,tourSmsRules:[['#1f5c45','کد ورود','ارسال کد ۵ رقمی یک‌بارمصرف هنگام ورود والدین به پنل.'],['#2e8b68','ثبت ورود','بلافاصله پس از ثبت ورود دانش‌آموز توسط مراقب ارسال می‌شود.'],['#0f766e','ثبت خروج','بلافاصله پس از ثبت خروج دانش‌آموز از سالن ارسال می‌شود.'],['#b7791f','تأخیر','در صورت ورود دیرتر از ساعت مهلت (due) دانش‌آموز ارسال می‌گردد.'],['#b9382c','عدم حضور','اگر در روزهای غیرجمعه تا ساعت تعیین‌شده (absAt) حاضر نشود، خودکار ارسال می‌شود.'],['#334155','خلاصه هفتگی','گزارش مجموع روزها و ساعات حضور هفته با دکمه‌ی مدیریت ارسال می‌شود.']],tourSteps:[{icon:'🌿',title:'به پنل والدین پانسیون گلستان خوش آمدید',desc:'این تور کوتاه کمک می‌کند در کمتر از یک دقیقه با بخش‌های مهم پنل، نحوه پیگیری تردد و قوانین ارسال پیامک آشنا شوید.',target:''},{icon:'🕒',title:'وضعیت حضور و ساعت روزانه',desc:'روی این دایره می‌توانید برنامه اتاق دانش‌آموز، وضعیت فعلی (حاضر یا خارج از سالن) و زمان فعالیت بعدی را به‌صورت لحظه‌ای ببینید.',target:'[data-tour="dial"]'},{icon:'📩',title:'سیستم کامل پیامک‌ها (SMS)',desc:'برای شفافیت کامل، پیامک‌های سالن دقیقاً در این ۶ حالت به شماره‌ی ثبت‌شده‌ی والدین ارسال می‌شوند:',target:''},{icon:'📅',title:'تاریخچه حضور و غیاب',desc:'از دکمه‌ی «تردد» و بخش تاریخچه می‌توانید سابقه‌ی ورود، خروج و مجموع ساعات حضور هفتگی و ماهانه‌ی فرزندتان را مشاهده کنید.',target:'[data-tour="actions"]'},{icon:'📣',title:'اطلاعیه‌ها و یادداشت‌ها',desc:'پیام‌ها و اطلاعیه‌های مهم مدیریت یا مراقب‌ها در نوار اعلان بالای پنل نمایش داده می‌شوند تا هیچ خبر مهمی را از دست ندهید.',target:'[data-tour="news"]'},{icon:'💳',title:'شهریه، مهلت پرداخت و ارسال فیش',desc:'در صورت عدم تسویه تا روز سررسید ماهانه، دسترسی به گزارش‌ها به‌صورت فنی در سرور محدود می‌شود تا فیش پرداخت ارسال و تأیید گردد.',target:'[data-tour="actions"]'},{icon:'✅',title:'تایید نهایی و شروع استفاده',desc:'برای بستن تور آموزشی و ثبت اینکه با پنل و شرایط پیامک‌ها آشنا شده‌اید، دکمه‌ی زیر را حدود یک ثانیه نگه دارید.',target:''}],site:{brandTitle:'پانسیون هوشمند گلستان',brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',footerTitle:'سالن مطالعاتی گلستان',footerPhone:'09188696757',footerHours:'هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷',footerAddress:'گلستان',noticeBanner:''},isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
 
   uid(){return 'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)},
   tehran(){const[h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).split(':');return h*60+ +m},
@@ -430,6 +510,67 @@ function app(){
   },
 
   S(){return this.students.find(s=>s.id==this.sid)||{}},
+  supRepBadgeStyle(st){
+   if(st==='حاضر'||st==='در سالن')return 'background:#e7f6ee;color:#176444';
+   if(st==='تأخیر'||st==='مرخصی')return 'background:#fef5e7;color:#a16207';
+   return 'background:#fdecea;color:#b9382c';
+  },
+  async loadSupReport(){
+   this.supRepLoading=true;
+   try{
+    const params={range:this.supRepFilter.range,date:this.supRepFilter.date};
+    if(this.supRepFilter.studentId!=='')params.studentId=this.supRepFilter.studentId;
+    if(this.supRepFilter.room!=='')params.room=this.supRepFilter.room;
+    const {data:r}=await axios.get('api/attendance-report',{params});
+    this.supReport=r;
+   }catch(e){
+    this.notify(e.response?.data?.message||'دریافت گزارش تردد ناموفق بود.');
+   }finally{
+    this.supRepLoading=false;
+   }
+  },
+  exportSupReportCsv(){
+   const rows=this.supReport.rows||[];
+   if(!rows.length)return;
+   const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+   const header=['تاریخ شمسی','تاریخ میلادی','نام دانش‌آموز','اتاق','ورود','خروج','مدت حضور','وضعیت'];
+   const lines=[header.map(esc).join(',')];
+   rows.forEach(r=>{lines.push([r.jalaliDate,r.date,r.name,r.room,r.in,r.out,r.durationLabel,r.status].map(esc).join(','))});
+   const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download='pansgol-attendance-'+this.supRepFilter.range+'-'+this.supRepFilter.date+'.csv';
+   document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+   this.notify('فایل CSV با پشتیبانی کامل از اکسل دانلود شد.');
+  },
+  tourKey(){return 'pansgol_tour_done_'+(this.phone||'default')},
+  maybeAutoStartTour(){
+   if(this.view!=='parent'||this.locked())return;
+   try{if(!localStorage.getItem(this.tourKey()))this.startTour(false)}catch(e){}
+  },
+  startTour(fromReplay){
+   this.tourReplayPrompt=false;
+   this.tourStep=0;
+   this.tourActive=true;
+   this.scrollToTourTarget();
+  },
+  scrollToTourTarget(){
+   setTimeout(()=>{
+    const sel=this.tourSteps[this.tourStep]?.target;
+    if(!sel)return;
+    const el=document.querySelector(sel);
+    if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});
+   },80);
+  },
+  tourNext(){if(this.tourStep<this.tourSteps.length-1){this.tourStep++;this.scrollToTourTarget()}},
+  tourPrev(){if(this.tourStep>0){this.tourStep--;this.scrollToTourTarget()}},
+  finishTour(){
+   try{localStorage.setItem(this.tourKey(),'1')}catch(e){}
+   this.tourActive=false;
+   this.tourStep=0;
+   this.notify('خوش آمدید! هر زمان خواستید می‌توانید از دکمه i بالای صفحه تور را دوباره ببینید.');
+  },
   switchStudent(id){this.sid=id;this.tip=null;this.peek=false;this.off=0},
   fa(n){return String(n).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])},
   pad(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},
@@ -571,7 +712,7 @@ function app(){
     }else{
      this.sid=null;
     }
-    if(this.view=='home')this.view='parent';
+    if(this.view=='home'){this.view='parent';this.maybeAutoStartTour()}
    }
    this.saved=JSON.stringify(this.pack());
   },
