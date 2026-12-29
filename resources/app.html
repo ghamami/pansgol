@@ -359,6 +359,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
   <label class="flex justify-between">تعلیق دانش‌آموز<input type="checkbox" x-model="f.susp"></label>
   <p x-show="err" x-text="err" style="color:var(--bad)"></p>
   <button class="btn hold" :class="holding=='save'&&'on'" x-bind="H('save',()=>save())">نگه دارید: ذخیره</button>
+  <button type="button" class="btn hold mt-1" style="background:var(--bad);color:#fff" x-show="f&&f.id>=0" :class="holding=='delStudent'&&'on'" x-bind="H('delStudent',()=>delStudent())">نگه دارید: حذف دانش‌آموز</button>
  </div></template>
 
  <template x-if="modal=='late'"><div class="list flex flex-col gap-2 max-h-[65dvh]">
@@ -756,6 +757,16 @@ function app(){
     if(idx!==-1)this.students[idx]=f;
    }
    this.modal='';
+  },
+  delStudent(){
+   const id=this.f?.id;
+   if(id==null||id<0)return;
+   const nm=(this.students.find(s=>s.id==id)?.name||'').trim();
+   this.students=this.students.filter(s=>s.id!=id);
+   if(this.sid==id)this.sid=this.students[0]?.id??null;
+   this.modal='';
+   this.sync();
+   this.notify(nm?'دانش‌آموز «'+nm+'» حذف شد.':'دانش‌آموز حذف شد.');
   },
   H(k,fn){let done=false;const go=e=>{if(e&&e.currentTarget&&e.pointerId!=null&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}if(e&&e.cancelable&&e.type!=='keydown'&&e.type!=='touchstart')e.preventDefault();if(this.holding===k)return;done=false;clearTimeout(this.timer);this.holding=k;this.timer=setTimeout(()=>{done=true;this.holding='';try{navigator.vibrate?.(25)}catch(_){};fn()},850);},stop=e=>{if(e&&e.type==='pointerleave'&&e.pointerType!=='mouse')return;if(e&&e.currentTarget&&e.pointerId!=null&&e.currentTarget.releasePointerCapture){try{e.currentTarget.releasePointerCapture(e.pointerId)}catch(_){}}if(done){done=false;return;}clearTimeout(this.timer);if(this.holding===k)this.holding='';};return{'@pointerdown':go,'@pointerup':stop,'@pointerleave':stop,'@pointercancel':stop,'@touchstart':go,'@touchend':stop,'@touchcancel':stop,'@keydown.enter.prevent':e=>e.repeat||go(e),'@keyup.enter':stop,'@contextmenu.prevent':()=>{},'@dragstart.prevent':()=>{},'@selectstart.prevent':()=>{}};},
 
