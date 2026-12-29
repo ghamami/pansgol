@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "ir.pansgol.app",
+        "sha256_cert_fingerprints": ["C8:FE:0A:8C:17:6C:84:2C:4F:0E:FD:EF:14:41:7D:12:39:60:2E:30:CD:70:3A:9D:59:5C:83:09:AA:58:4C:CB"]
+      }
+    }]
