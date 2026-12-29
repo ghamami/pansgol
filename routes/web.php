@@ -99,12 +99,14 @@ Route::get('/api/state', function () use ($mine) {
                 'name' => $s['name'] ?? '',
                 'room' => $s['room'] ?? 'A',
                 'payDay' => $payDay,
+                'fee' => (int) ($s['fee'] ?? 0),
                 'locked' => true,
             ];
         } else {
             $unlockedIds[] = $id;
             $students[] = $s + [
                 'payDay' => $payDay,
+                'fee' => (int) ($s['fee'] ?? 0),
                 'locked' => false,
             ];
         }
@@ -248,11 +250,11 @@ Route::post('/api/receipt', function (Request $r) use ($mine) {
 
 Route::get('/api/receipt/{name}', function (string $name) use ($mine) {
     // Reject unauthenticated requests before acquiring the exclusive JSON store lock.
-    abort_if(session('guard') === null && !session('phone'), 401);
+    abort_if(session('guard') === null && !session('phone') && !session('owner'), 401);
 
     $safeName = basename($name);
 
-    if (session('guard') === null) {
+    if (session('guard') === null && !session('owner')) {
         $ok = Store::run(function (&$d) use ($safeName, $mine) {
             foreach ($mine($d['data']['students'] ?? []) as $s) {
                 $sid = (int) $s['id'];
@@ -272,3 +274,5 @@ Route::get('/api/receipt/{name}', function (string $name) use ($mine) {
 
     return response()->file($path);
 });
+
+require __DIR__.'/owner.php';

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>مدیریت کل | پانسیون گلستان</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<meta name="theme-color" content="#1f5c45">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:light;--brand:#1f5c45;--brand-2:#2e8b68;--bg:#f4f7f5;--ink:#132a21;--mute:#60746b;--line:#dce7e1;--bad:#b9382c;--warn:#b7791f}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:radial-gradient(60% 45% at 100% 0,#d9ece2,transparent),var(--bg);color:var(--ink);min-height:100vh}
+.panel{background:#fff;border:1px solid var(--line);border-radius:1.25rem;box-shadow:0 12px 30px -20px #102a1f40}
+.btn{background:linear-gradient(180deg,#2c8060,#1f5c45);color:#fff;border-radius:.85rem;padding:.6rem 1rem;font-weight:600;transition:transform .12s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-alt{background:#f2f6f4;color:var(--ink);border:1px solid var(--line);border-radius:.85rem;padding:.55rem .9rem;font-weight:600}
+.btn-danger{background:#fdf0ee;color:var(--bad);border:1px solid #f4cbc5;border-radius:.85rem;padding:.5rem .85rem;font-weight:600}
+.inp{width:100%;background:#fff;border:1.5px solid #cfe0d7;border-radius:.85rem;padding:.6rem .8rem;font-size:.92rem;color:var(--ink)}
+.inp:focus{outline:0;border-color:var(--brand-2);box-shadow:0 0 0 4px #2e8b6820}
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.2rem .6rem;border-radius:999px;font-size:.75rem;font-weight:600}
+.b-ok{background:#e7f6ee;color:#176444}
+.b-bad{background:#fdecea;color:#b9382c}
+.b-warn{background:#fef5e7;color:#a16207}
+.b-mute{background:#eef2f0;color:#556960}
+.tab-btn{padding:.55rem .95rem;border-radius:.8rem;font-size:.86rem;font-weight:600;color:var(--mute);white-space:nowrap}
+.tab-btn.on{background:var(--brand);color:#fff}
+[x-cloak]{display:none!important}
+</style>
+</head>
+<body>
+<div x-data="adminApp()" x-cloak class="min-h-screen flex flex-col">
+
+ <!-- Toast -->
+ <div x-show="toast" x-transition class="fixed top-4 inset-x-4 z-50 max-w-md mx-auto panel p-3 text-sm flex items-center justify-between gap-3" style="border-color:#2e8b6866">
+  <span x-text="toast"></span>
+  <button class="text-xs opacity-60" @click="toast=''">بستن</button>
+ </div>
+
+ <!-- Receipt Preview Modal -->
+ <div x-show="receiptModal" x-transition.opacity class="fixed inset-0 z-40 flex items-center justify-center p-4" style="background:#0e241b88;backdrop-filter:blur(6px)" @click.self="receiptModal=null">
+  <template x-if="receiptModal">
+   <div class="panel w-full max-w-lg p-5 grid gap-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between gap-2">
+     <div>
+      <b class="text-base block" x-text="'فیش شهریه — '+receiptModal.name"></b>
+      <small class="text-xs text-[var(--mute)]" x-text="receiptModal.receipt?.at||''"></small>
+     </div>
+     <button class="btn-alt !px-3 !py-1.5 text-sm" @click="receiptModal=null">×</button>
+    </div>
+    <img x-show="receiptModal.receipt?.img" :src="receiptModal.receipt?.img?'/'+receiptModal.receipt.img:null" alt="فیش واریزی" class="w-full rounded-xl border border-[var(--line)] max-h-[55vh] object-contain bg-[#fafcfb]">
+    <div class="flex flex-wrap gap-2 justify-end">
+     <button class="btn-danger" @click="updatePayment(receiptModal.id,'reject');receiptModal=null">رد و حذف فیش</button>
+     <button class="btn" x-show="!receiptModal.paid" @click="updatePayment(receiptModal.id,'approve');receiptModal=null">تأیید پرداخت</button>
+     <button class="btn-alt" @click="receiptModal=null">بستن</button>
+    </div>
+   </div>
+  </template>
+ </div>
+
+ <!-- Login Screen -->
+ <template x-if="!authed">
+  <div class="flex-1 flex items-center justify-center p-4">
+   <form @submit.prevent="login()" class="panel w-full max-w-sm p-6 grid gap-4">
+    <div class="text-center grid gap-2">
+     <img src="/icon-192.png" alt="پانسیون گلستان" class="w-16 h-16 rounded-2xl mx-auto shadow-md">
+     <h1 class="text-xl font-extrabold" style="color:var(--brand)">مدیریت کل پانسیون گلستان</h1>
+     <p class="text-xs text-[var(--mute)]">ورود اختصاصی مالک مجموعه (جدا از پنل مراقب‌ها)</p>
+    </div>
+    <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+     نام کاربری
+     <input class="inp" dir="ltr" autocomplete="username" x-model="loginForm.username" required>
+    </label>
+    <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+     رمز عبور
+     <input class="inp" type="password" dir="ltr" autocomplete="current-password" x-model="loginForm.password" required>
+    </label>
+    <p x-show="loginErr" x-text="loginErr" class="text-xs font-semibold" style="color:var(--bad)"></p>
+    <button type="submit" class="btn w-full py-2.5" :disabled="busy" x-text="busy?'در حال بررسی...':'ورود به پنل مدیریت کل'"></button>
+   </form>
+  </div>
+ </template>
+
+ <!-- Authenticated Dashboard -->
+ <template x-if="authed">
+  <div class="flex-1 flex flex-col">
+   <!-- Header -->
+   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-[var(--line)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+     <div class="flex items-center gap-3">
+      <img src="/icon-192.png" alt="لوگو" class="w-10 h-10 rounded-xl">
+      <div>
+       <b class="text-base block" style="color:var(--brand)">مدیریت کل پانسیون گلستان</b>
+       <small class="text-xs text-[var(--mute)]" x-text="(meta.serverFull||'')+'، ساعت '+(meta.serverTime||'')+' — ماه: '+(meta.serverMonth||'')"></small>
+      </div>
+     </div>
+     <div class="flex items-center gap-2">
+      <button class="btn-alt text-xs" @click="load()" :disabled="loading">بروزرسانی</button>
+      <a href="/" target="_blank" class="btn-alt text-xs">مشاهده سایت</a>
+      <button class="btn-danger text-xs" @click="logout()">خروج</button>
+     </div>
+    </div>
+    <div class="max-w-6xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
+     <button class="tab-btn" :class="tab=='dashboard'&&'on'" @click="tab='dashboard'">داشبورد و آمار</button>
+     <button class="tab-btn" :class="tab=='students'&&'on'" @click="tab='students'">دانش‌آموزان و شهریه</button>
+     <button class="tab-btn" :class="tab=='cms'&&'on'" @click="tab='cms'">ویرایش صفحه اصلی</button>
+     <button class="tab-btn" :class="tab=='security'&&'on'" @click="tab='security'">امنیت و رمز عبور</button>
+    </div>
+   </header>
+
+   <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1 grid gap-5 content-start">
+
+    <!-- TAB: DASHBOARD -->
+    <section x-show="tab=='dashboard'" class="grid gap-5">
+     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="panel p-4 grid gap-1">
+       <small class="text-xs text-[var(--mute)]">کل دانش‌آموزان</small>
+       <b class="text-2xl font-extrabold" x-text="fa(kpis.totalStudents||0)"></b>
+       <small class="text-[11px] text-[var(--mute)]" x-text="'قفل‌شده: '+fa(kpis.lockedCount||0)+' نفر'"></small>
+      </div>
+      <div class="panel p-4 grid gap-1">
+       <small class="text-xs text-[var(--mute)]">حاضر در سالن (امروز)</small>
+       <b class="text-2xl font-extrabold" style="color:var(--brand-2)" x-text="fa(kpis.presentToday||0)"></b>
+       <small class="text-[11px] text-[var(--mute)]" x-text="'تأخیر: '+fa(kpis.lateToday||0)+' | غایب: '+fa(kpis.absentToday||0)"></small>
+      </div>
+      <div class="panel p-4 grid gap-1">
+       <small class="text-xs text-[var(--mute)]">وضعیت شهریه ماه جاری</small>
+       <b class="text-2xl font-extrabold" x-text="fa(kpis.paidCount||0)+' / '+fa(kpis.totalStudents||0)"></b>
+       <small class="text-[11px]" :style="(kpis.pendingReceipts||0)>0?'color:var(--warn)':'color:var(--mute)'" x-text="'فیش در انتظار بررسی: '+fa(kpis.pendingReceipts||0)"></small>
+      </div>
+      <div class="panel p-4 grid gap-1">
+       <small class="text-xs text-[var(--mute)]">وضعیت پیامک‌ها</small>
+       <b class="text-2xl font-extrabold" x-text="fa(kpis.sms?.sent||0)+' موفق'"></b>
+       <small class="text-[11px]" :style="(kpis.sms?.failed||0)>0?'color:var(--bad)':'color:var(--mute)'" x-text="'ناموفق: '+fa(kpis.sms?.failed||0)+' | در صف: '+fa((kpis.sms?.queued||0)+(kpis.sms?.inflight||0))"></small>
+      </div>
+     </div>
+
+     <!-- Financial Summary -->
+     <div class="grid md:grid-cols-3 gap-3">
+      <div class="panel p-5 grid gap-1" style="background:linear-gradient(135deg,#1f5c45,#2e8b68);color:#fff;border:0">
+       <small class="text-xs opacity-85">شهریه وصول‌شده ماه جاری</small>
+       <b class="text-2xl font-extrabold" x-text="money(kpis.collectedFee||0)"></b>
+       <small class="text-[11px] opacity-80" x-text="fa(kpis.paidCount||0)+' دانش‌آموز تسویه‌شده'"></small>
+      </div>
+      <div class="panel p-5 grid gap-1">
+       <small class="text-xs text-[var(--mute)]">کل شهریه مورد انتظار ماه</small>
+       <b class="text-2xl font-extrabold" x-text="money(kpis.expectedFee||0)"></b>
+       <small class="text-[11px] text-[var(--mute)]">بر اساس مبلغ اختصاصی هر دانش‌آموز</small>
+      </div>
+      <div class="panel p-5 grid gap-1">
+       <small class="text-xs text-[var(--mute)]">مانده قابل وصول</small>
+       <b class="text-2xl font-extrabold" style="color:var(--bad)" x-text="money(kpis.remainingFee||0)"></b>
+       <small class="text-[11px] text-[var(--mute)]" x-text="fa(kpis.unpaidCount||0)+' دانش‌آموز پرداخت‌نشده'"></small>
+      </div>
+     </div>
+
+     <!-- Supervisors -->
+     <div class="panel p-5 grid gap-3">
+      <div class="flex items-center justify-between">
+       <h2 class="font-extrabold text-base">عملکرد مراقب‌ها</h2>
+       <small class="text-xs text-[var(--mute)]">جمع ساعات ثبت‌شده در شیفت‌ها</small>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3">
+       <template x-for="sup in supervisors" :key="sup.id">
+        <div class="rounded-xl border border-[var(--line)] p-4 flex items-center justify-between gap-3 bg-[#f9fbfa]">
+         <div>
+          <b class="block" x-text="sup.name"></b>
+          <small class="text-xs text-[var(--mute)]" dir="ltr" x-text="sup.phone"></small>
+          <div class="mt-1">
+           <span class="badge" :class="sup.active?'b-ok':'b-mute'" x-text="sup.active?'مراقب فعال اکنون':'خارج از شیفت'"></span>
+          </div>
+         </div>
+         <div class="text-left">
+          <b class="text-xl block" style="color:var(--brand)" x-text="fa(sup.hours)+' ساعت'"></b>
+          <small class="text-xs text-[var(--mute)]" x-text="fa(sup.shifts)+' شیفت'"></small>
+         </div>
+        </div>
+       </template>
+      </div>
+     </div>
+    </section>
+
+    <!-- TAB: STUDENTS & FINANCE -->
+    <section x-show="tab=='students'" class="grid gap-4">
+     <div class="panel p-4 flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+      <input type="search" class="inp md:max-w-xs" placeholder="جستجوی نام، شماره یا اتاق..." x-model="search">
+      <div class="flex flex-wrap gap-1.5">
+       <template x-for="flt in [['all','همه'],['paid','پرداخت‌شده'],['unpaid','پرداخت‌نشده'],['locked','قفل‌شده'],['present','حاضر اکنون']]">
+        <button class="btn-alt text-xs !py-1.5 !px-3" :style="filter==flt[0]?'background:var(--brand);color:#fff;border-color:var(--brand)':''" @click="filter=flt[0]" x-text="flt[1]"></button>
+       </template>
+      </div>
+     </div>
+
+     <div class="panel overflow-hidden">
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm text-right">
+        <thead class="bg-[#f3f7f5] text-xs text-[var(--mute)] border-b border-[var(--line)]">
+         <tr>
+          <th class="p-3 font-semibold">دانش‌آموز</th>
+          <th class="p-3 font-semibold">اتاق / تماس</th>
+          <th class="p-3 font-semibold">حضور / ساعات</th>
+          <th class="p-3 font-semibold">تأخیر / غیبت</th>
+          <th class="p-3 font-semibold">شهریه اختصاصی (تومان)</th>
+          <th class="p-3 font-semibold">وضعیت پرداخت</th>
+          <th class="p-3 font-semibold">عملیات</th>
+         </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--line)]">
+         <template x-for="s in filteredStudents()" :key="s.id">
+          <tr class="hover:bg-[#fafcfb]">
+           <td class="p-3 whitespace-nowrap">
+            <b class="block" x-text="s.name"></b>
+            <div class="flex gap-1 mt-1">
+             <span class="badge b-ok" x-show="s.presentNow">حاضر</span>
+             <span class="badge b-warn" x-show="s.onLeaveToday">مرخصی</span>
+             <span class="badge b-bad" x-show="s.susp">تعلیق</span>
+             <span class="badge b-bad" x-show="s.locked">قفل</span>
+            </div>
+           </td>
+           <td class="p-3 whitespace-nowrap">
+            <span class="badge b-mute" x-text="'اتاق '+s.room"></span>
+            <small class="block text-xs text-[var(--mute)] mt-1" dir="ltr" x-text="s.phone"></small>
+           </td>
+           <td class="p-3 whitespace-nowrap">
+            <b x-text="fa(s.attendanceDays)+' روز'"></b>
+            <small class="block text-xs text-[var(--mute)]" x-text="fa(s.totalHours)+' ساعت'"></small>
+           </td>
+           <td class="p-3 whitespace-nowrap">
+            <span class="text-xs" x-text="'تأخیر: '+fa(s.lateCount)"></span>
+            <small class="block text-xs text-[var(--mute)]" x-text="'غیبت: '+fa(s.absentCount)"></small>
+           </td>
+           <td class="p-3 min-w-[180px]">
+            <div class="flex items-center gap-1.5">
+             <input type="number" min="0" step="10000" class="inp !py-1.5 !px-2 text-xs" dir="ltr" x-model.number="feeDrafts[s.id]">
+             <button class="btn-alt !py-1.5 !px-2.5 text-xs shrink-0" @click="saveFee(s)">ثبت</button>
+            </div>
+           </td>
+           <td class="p-3 whitespace-nowrap">
+            <span class="badge" :class="s.paid?'b-ok':(s.receipt?'b-warn':'b-bad')" x-text="s.paid?'پرداخت‌شده':(s.receipt?'فیش در انتظار':'پرداخت‌نشده')"></span>
+            <small class="block text-[11px] text-[var(--mute)] mt-1" x-text="'مهلت: '+fa(s.payDay)+'م ماه'"></small>
+           </td>
+           <td class="p-3 whitespace-nowrap">
+            <div class="flex flex-wrap gap-1.5">
+             <button class="btn-alt !py-1 !px-2.5 text-xs" x-show="s.receipt?.img" @click="receiptModal=s">مشاهده فیش</button>
+             <button class="btn !py-1 !px-2.5 text-xs" x-show="!s.paid" @click="updatePayment(s.id,s.receipt?'approve':'mark_paid')">تأیید پرداخت</button>
+             <button class="btn-danger !py-1 !px-2.5 text-xs" x-show="s.paid" @click="updatePayment(s.id,'mark_unpaid')">لغو پرداخت</button>
+            </div>
+           </td>
+          </tr>
+         </template>
+         <tr x-show="!filteredStudents().length">
+          <td colspan="7" class="p-8 text-center text-sm text-[var(--mute)]">دانش‌آموزی با این فیلتر پیدا نشد.</td>
+         </tr>
+        </tbody>
+       </table>
+      </div>
+     </div>
+    </section>
+
+    <!-- TAB: HOMEPAGE CMS -->
+    <section x-show="tab=='cms'" class="grid gap-4 max-w-2xl">
+     <form @submit.prevent="saveSite()" class="panel p-5 grid gap-4">
+      <div>
+       <h2 class="font-extrabold text-base">ویرایش زنده متن‌های صفحه اصلی</h2>
+       <p class="text-xs text-[var(--mute)] mt-1">تغییرات بلافاصله در صفحه‌ی اول سایت اعمال می‌شوند. نماد اینماد و بنر نصب PWA بدون تغییر باقی می‌مانند.</p>
+      </div>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       تیتر اصلی (Hero Title)
+       <input class="inp" x-model="siteForm.brandTitle" required maxlength="80">
+      </label>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       زیرتیتر (Hero Subtitle)
+       <textarea class="inp" rows="2" x-model="siteForm.brandSubtitle" required maxlength="240"></textarea>
+      </label>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       بنر اعلان بالای صفحه اصلی (اختیاری؛ خالی = مخفی)
+       <input class="inp" x-model="siteForm.noticeBanner" maxlength="240" placeholder="مثلاً: پنج‌شنبه سالن تا ساعت ۱۶ فعال است.">
+      </label>
+      <div class="grid sm:grid-cols-2 gap-3">
+       <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+        عنوان فوتر
+        <input class="inp" x-model="siteForm.footerTitle" required maxlength="80">
+       </label>
+       <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+        شماره تماس فوتر
+        <input class="inp" dir="ltr" x-model="siteForm.footerPhone" required maxlength="30">
+       </label>
+      </div>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       ساعات کاری فوتر
+       <input class="inp" x-model="siteForm.footerHours" required maxlength="120">
+      </label>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       نشانی فوتر
+       <input class="inp" x-model="siteForm.footerAddress" required maxlength="240">
+      </label>
+      <div class="flex justify-end">
+       <button type="submit" class="btn px-6" :disabled="busy">ذخیره تغییرات صفحه اصلی</button>
+      </div>
+     </form>
+    </section>
+
+    <!-- TAB: SECURITY -->
+    <section x-show="tab=='security'" class="grid gap-4 max-w-md">
+     <form @submit.prevent="saveCredentials()" class="panel p-5 grid gap-4">
+      <div>
+       <h2 class="font-extrabold text-base">تنظیمات حساب مالک مجموعه</h2>
+       <p class="text-xs text-[var(--mute)] mt-1">لطفاً نام کاربری و رمز عبور پیش‌فرض را در اولین ورود تغییر دهید.</p>
+      </div>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       نام کاربری جدید
+       <input class="inp" dir="ltr" x-model="credForm.username" required minlength="3" maxlength="50">
+      </label>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       رمز عبور فعلی
+       <input class="inp" type="password" dir="ltr" x-model="credForm.current_password" required>
+      </label>
+      <label class="grid gap-1 text-xs font-semibold text-[var(--mute)]">
+       رمز عبور جدید (اختیاری؛ حداقل ۸ کاراکتر)
+       <input class="inp" type="password" dir="ltr" x-model="credForm.password" minlength="8" placeholder="برای تغییر ندادن خالی بگذارید">
+      </label>
+      <button type="submit" class="btn" :disabled="busy">بروزرسانی اطلاعات ورود</button>
+     </form>
+    </section>
+
+   </main>
+  </div>
+ </template>
+</div>
+
+<script>
+function adminApp(){
+ return{
+  authed:false,
+  loading:false,
+  busy:false,
+  tab:'dashboard',
+  toast:'',
+  loginErr:'',
+  loginForm:{username:'',password:''},
+  meta:{serverMonth:'',serverDay:0,serverFull:'',serverTime:''},
+  kpis:{sms:{sent:0,failed:0,queued:0,inflight:0}},
+  students:[],
+  supervisors:[],
+  feeDrafts:{},
+  search:'',
+  filter:'all',
+  receiptModal:null,
+  siteForm:{
+   brandTitle:'پانسیون هوشمند گلستان',
+   brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',
+   footerTitle:'سالن مطالعاتی گلستان',
+   footerPhone:'09188696757',
+   footerHours:'هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷',
+   footerAddress:'گلستان',
+   noticeBanner:''
+  },
+  credForm:{username:'admin',current_password:'',password:''},
+
+  fa(n){return String(n??0).replace(/\d/g,x=>'۰۱۲۳۴۵۶۷۸۹'[x])},
+  money(n){return this.fa(Number(n||0).toLocaleString('en-US'))+' تومان'},
+  notify(msg){this.toast=msg;clearTimeout(this._t);this._t=setTimeout(()=>this.toast='',4500)},
+
+  async init(){
+   await this.load(true);
+  },
+
+  async load(silent=false){
+   this.loading=true;
+   try{
+    const {data:r}=await axios.get('/api/owner/overview');
+    this.authed=true;
+    this.meta={serverMonth:r.serverMonth,serverDay:r.serverDay,serverFull:r.serverFull,serverTime:r.serverTime};
+    this.kpis=r.kpis||this.kpis;
+    this.students=r.students||[];
+    this.supervisors=r.supervisors||[];
+    const drafts={};
+    this.students.forEach(s=>{drafts[s.id]=Number(s.fee||0)});
+    this.feeDrafts=drafts;
+    if(r.site)this.siteForm={...this.siteForm,...r.site};
+    this.credForm.username=r.ownerUsername||this.credForm.username;
+   }catch(e){
+    if(e.response?.status===401){
+     this.authed=false;
+    }else if(!silent){
+     this.notify(e.response?.data?.message||'خطا در دریافت اطلاعات');
+    }
+   }finally{
+    this.loading=false;
+   }
+  },
+
+  async login(){
+   this.loginErr='';
+   this.busy=true;
+   try{
+    await axios.post('/api/owner/login',this.loginForm);
+    this.loginForm.password='';
+    await this.load();
+    this.notify('با موفقیت وارد پنل مدیریت کل شدید.');
+   }catch(e){
+    this.loginErr=e.response?.status===429?'تلاش بیش از حد بود؛ یک دقیقه دیگر امتحان کنید.':(e.response?.data?.message||'ورود ناموفق بود.');
+   }finally{
+    this.busy=false;
+   }
+  },
+
+  async logout(){
+   try{await axios.post('/api/owner/logout')}catch(e){}
+   this.authed=false;
+   this.students=[];
+   this.tab='dashboard';
+   this.notify('از حساب مدیریت کل خارج شدید.');
+  },
+
+  filteredStudents(){
+   const q=this.search.trim();
+   return this.students.filter(s=>{
+    if(this.filter==='paid'&&!s.paid)return false;
+    if(this.filter==='unpaid'&&s.paid)return false;
+    if(this.filter==='locked'&&!s.locked)return false;
+    if(this.filter==='present'&&!s.presentNow)return false;
+    if(!q)return true;
+    return String(s.name||'').includes(q)||String(s.phone||'').includes(q)||String(s.room||'').toLowerCase().includes(q.toLowerCase());
+   });
+  },
+
+  async saveFee(s){
+   const fee=Math.max(0,Math.round(Number(this.feeDrafts[s.id]||0)));
+   try{
+    await axios.post(`/api/owner/student/${s.id}/fee`,{fee});
+    await this.load(true);
+    this.notify(`شهریه ${s.name} با موفقیت ذخیره شد.`);
+   }catch(e){
+    this.notify(e.response?.data?.message||'ذخیره شهریه ناموفق بود.');
+   }
+  },
+
+  async updatePayment(id,action){
+   try{
+    await axios.post(`/api/owner/student/${id}/payment`,{action});
+    await this.load(true);
+    this.notify('وضعیت پرداخت بروزرسانی شد.');
+   }catch(e){
+    this.notify(e.response?.data?.message||'بروزرسانی پرداخت ناموفق بود.');
+   }
+  },
+
+  async saveSite(){
+   this.busy=true;
+   try{
+    const {data:r}=await axios.post('/api/owner/site',this.siteForm);
+    if(r.site)this.siteForm={...this.siteForm,...r.site};
+    this.notify('متن‌های صفحه اصلی ذخیره و روی سایت اعمال شد.');
+   }catch(e){
+    this.notify(e.response?.data?.message||'ذخیره تغییرات صفحه اصلی ناموفق بود.');
+   }finally{
+    this.busy=false;
+   }
+  },
+
+  async saveCredentials(){
+   this.busy=true;
+   try{
+    const payload={
+     username:this.credForm.username,
+     current_password:this.credForm.current_password,
+     password:this.credForm.password||null
+    };
+    await axios.post('/api/owner/credentials',payload);
+    this.credForm.current_password='';
+    this.credForm.password='';
+    this.notify('اطلاعات ورود مدیریت کل بروزرسانی شد.');
+   }catch(e){
+    this.notify(e.response?.data?.message||'بروزرسانی اطلاعات ورود ناموفق بود.');
+   }finally{
+    this.busy=false;
+   }
+  }
+ };
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+</html>

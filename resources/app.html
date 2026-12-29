@@ -65,6 +65,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
 
 <template x-if="view=='home'">
 <section class="scroll flex-1 min-h-0 flex flex-col gap-6">
+ <div x-show="site.noticeBanner" class="card p-3 text-center text-xs font-semibold shrink-0" style="background:#fff8e8;border-color:#e2b04a;color:#6e4b08" x-text="site.noticeBanner"></div>
  <header class="card sticky top-0 z-10 flex justify-between items-center p-3 shrink-0"><b class="text-xl" style="color:var(--deep)" dir="ltr">pansgol</b><button class="btn !py-1.5 text-xs" @click="step=1;err='';modal='login'">ورود والدین</button></header>
  <div class="relative h-56 shrink-0 flex items-center justify-center">
   <div class="orb w-52 h-52"></div><div class="orb w-36 h-36" style="animation-direction:reverse"></div>
@@ -72,18 +73,18 @@ textarea:focus{outline:0;border-color:var(--deep)}
   <span class="card float absolute top-3 right-2 px-3 py-2 text-xs" style="animation-delay:1s">✓ ورود ثبت شد</span>
   <span class="card float absolute bottom-3 left-2 px-3 py-2 text-xs" style="animation-delay:2s">📚 وقت مطالعه</span>
  </div>
- <div class="text-center shrink-0"><h1 class="text-3xl leading-relaxed">پانسیون هوشمند گلستان</h1><p class="m leading-7">فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.</p></div>
+ <div class="text-center shrink-0"><h1 class="text-3xl leading-relaxed" x-text="site.brandTitle">پانسیون هوشمند گلستان</h1><p class="m leading-7" x-text="site.brandSubtitle">فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.</p></div>
  <h2 class="text-lg font-bold shrink-0">چطور کار می‌کند؟</h2>
  <template x-for="(x,i) in [['ثبت ورود','مراقب، ساعت ورود فرزندتان را ثبت می‌کند.'],['پیامک فوری','خبر ورود و خروج به شماره‌ی والدین فرستاده می‌شود.'],['همراهی لحظه‌ای','در پنل می‌بینید الان وقت چیست و فعالیت بعدی کدام است.'],['گزارش هفتگی','روزها و ساعت‌های حضور هر هفته را یک‌جا می‌بینید.']]"><div class="card reveal p-4 flex gap-3 shrink-0"><b class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white" style="background:var(--deep)" x-text="fa(i+1)"></b><div><b x-text="x[0]"></b><p class="m text-xs leading-6" x-text="x[1]"></p></div></div></template>
  <div class="grid grid-cols-2 gap-3 shrink-0"><template x-for="x in [['🗓️','برنامه‌ی اتاق'],['📣','اطلاعیه‌ها'],['💳','ثبت فیش شهریه'],['👤','مراقب حاضر']]"><div class="card reveal p-4 text-center"><div class="text-2xl" x-text="x[0]"></div><small x-text="x[1]"></small></div></template></div>
  <footer class="rounded-3xl p-5 text-white text-center shrink-0 grid gap-2" style="background:#1f5c45">
-  <b>سالن مطالعاتی گلستان</b>
-  <a href="tel:09188696757" dir="ltr">09188696757</a>
-  <small>هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷</small>
+  <b x-text="site.footerTitle">سالن مطالعاتی گلستان</b>
+  <a :href="'tel:'+site.footerPhone" dir="ltr" x-text="site.footerPhone">09188696757</a>
+  <small x-text="site.footerHours">هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷</small>
   <!-- ENAMAD_CONTACT_START -->
   <div class="text-[11px] opacity-85 leading-5 grid gap-0.5 pt-2 border-t border-white/20">
-   <p>آدرس: گلستان</p>
-   <p>تماس: <a href="tel:09188696757" dir="ltr" class="underline">09188696757</a></p>
+   <p x-text="'آدرس: '+site.footerAddress">آدرس: گلستان</p>
+   <p>تماس: <a :href="'tel:'+site.footerPhone" dir="ltr" class="underline" x-text="site.footerPhone">09188696757</a></p>
    <!-- اختیاری: در صورت نیاز اینماد، ایمیل واقعی را اینجا اضافه کنید -->
   </div>
   <!-- ENAMAD_CONTACT_END -->
@@ -119,7 +120,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
 <template x-if="view=='parent'">
 <section class="in scroll flex-1 min-h-0 flex flex-col gap-3">
  <button class="rounded-3xl p-4 text-white text-center shrink-0" style="background:var(--bad)" x-show="!payOf(sid)?.ok&&!locked()" @click="modal='pay'"><b>شهریه‌ی این ماه پرداخت نشده</b><br><small x-text="payOf(sid)?'فیش در انتظار تأیید است':'مهلت تا '+fa(payDay())+'م ماه، برای ارسال فیش بزنید'"></small></button>
- <div class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6" x-show="locked()" style="background:#10291f66;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)"><div class="rounded-3xl p-6 text-white text-center grid gap-3 w-full max-w-sm" style="background:var(--bad)"><b class="text-xl">شهریه‌ی دانش‌آموز شما پرداخت نشده</b><p x-text="payOf(sid)?'فیش دریافت شد. پنل بعد از تأیید مدیریت باز می‌شود.':(serverMonth||months[0])+'، برای ادامه فیش را ارسال کنید.'"></p><button class="btn alt" @click="modal='pay'">پرداخت شهریه</button></div><button class="text-white text-xs underline" @click="logout()">خروج از حساب</button></div>
+ <div class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-4 p-6" x-show="locked()" style="background:#10291f66;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)"><div class="rounded-3xl p-6 text-white text-center grid gap-3 w-full max-w-sm" style="background:var(--bad)"><b class="text-xl">شهریه‌ی دانش‌آموز شما پرداخت نشده</b><p x-text="payOf(sid)?'فیش دریافت شد. پنل بعد از تأیید مدیریت باز می‌شود.':(serverMonth||months[0])+'، برای ادامه فیش را ارسال کنید.'"></p><b class="text-sm" x-show="feeText()" x-text="'مبلغ شهریه: '+feeText()"></b><button class="btn alt" @click="modal='pay'">پرداخت شهریه</button></div><button class="text-white text-xs underline" @click="logout()">خروج از حساب</button></div>
  <template x-if="!locked()">
   <div class="flex flex-col gap-3">
    <button class="card p-3 text-right flex gap-2" x-show="myNews().length" @click="modal='news'"><span>📣</span><span class="truncate flex-1" x-text="myNews()[0]?.t"></span></button>
@@ -299,7 +300,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
   <template x-for="(u,i) in sup"><div class="row"><b x-text="u[0]"></b><span x-text="guardHours(i)"></span></div></template>
   <div class="list flex flex-col gap-2 max-h-[45dvh]"><template x-for="x in shiftLog.filter(x=>x.d<span_)"><div class="row"><span><b x-text="sup[x.who]?.[0]||'—'"></b><br><small class="m" x-text="days[x.d].full"></small></span><small x-text="hm(x.a)+' تا '+(x.b===null?'اکنون':hm(x.b))"></small></div></template></div></div></template>
 
- <template x-if="modal=='pay'"><div class="grid gap-2"><b x-text="S().name"></b>
+ <template x-if="modal=='pay'"><div class="grid gap-2"><div class="flex justify-between items-center"><b x-text="S().name"></b><small class="m" x-show="feeText()" x-text="'شهریه: '+feeText()"></small></div>
   <div class="list flex flex-col gap-2 max-h-[62dvh]"><template x-for="m in months.slice(0,6)" :key="m"><div class="card p-3 grid gap-2 shrink-0">
    <div class="flex justify-between"><b x-text="m"></b><small :style="!payOf(sid,m)?.ok&&'color:var(--bad)'" x-text="payText(sid,m)"></small></div>
    <small class="m" x-show="payOf(sid,m)" x-text="payOf(sid,m)?.at"></small>
@@ -376,7 +377,7 @@ function app(){
   sup:[['رضا قره‌تپه','09397791191','۷ تا ۱۷'],['باربد عربی','09923367500','۱۷ به بعد']],
   win:[[465,495],[600,630],[810,840],[885,900],[960,975],[1090,1110],[1215,1230],[1320,1320]],
   titles:{shifts:'ساعت شیفت مراقب‌ها',news:'اطلاعیه‌ها',newsNew:'اطلاعیه‌ی جدید',missing:'خروج ثبت نشده',today:'تردد امروز',login:'ورود والدین',rec:'ثبت تردد',hist:'سابقه‌ی تردد',fix:'جزئیات روز',hset:'تنظیمات',who:'ورود مراقب',pay:'شهریه',notes:'یادداشت مدیر',edit:'تنظیمات دانش‌آموز',late:'هنوز نیامده‌اند',plan:'برنامه‌ی امروز',call:'تماس',rules:'قوانین و حریم خصوصی'},
-  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
+  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,site:{brandTitle:'پانسیون هوشمند گلستان',brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',footerTitle:'سالن مطالعاتی گلستان',footerPhone:'09188696757',footerHours:'هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷',footerAddress:'گلستان',noticeBanner:''},isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
 
   uid(){return 'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)},
   tehran(){const[h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).split(':');return h*60+ +m},
@@ -423,6 +424,7 @@ function app(){
     const rolled=this.refreshCalendarIfNeeded();
     if(this.role&&!this.busy&&(rolled||this.role!='admin'||JSON.stringify(this.pack())==this.saved))this.pull();
    },30000);
+   try{const{data:st}=await axios.get('api/site');if(st&&typeof st==='object')this.site={...this.site,...st}}catch(e){}
    try{await this.pull()}catch(e){}
   },
 
@@ -479,7 +481,7 @@ function app(){
    if(idx!==-1)this.students[idx].more=[...(this.f.more||[])];
   },
   addPhone(){const n=this.digits(this.extra);if(!/^09\d{9}$/.test(n)){this.err='شماره باید ۱۱ رقم و با ۰۹ باشد.';return}this.f.more=[...(this.f.more||[]),n];this.keep();this.extra=this.err='';this.notify('شماره تأیید و ذخیره شد')},
-  payDay(){return this.S().payDay||5},
+  payDay(){return this.S().payDay||5},feeText(){const v=Number(this.S().fee||0);return v>0?this.fa(v.toLocaleString('en-US'))+' تومان':''},
   locked(){
    if(this.view!='parent')return false;
    const s=this.S();
