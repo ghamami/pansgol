@@ -171,7 +171,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
  <button class="card p-3 flex justify-between" x-show="tab==0&&missing().length" @click="modal='missing'"><b x-text="fa(missing().length)+' خروج ثبت نشده'"></b><span>⏰</span></button>
  <div x-show="tab==2" class="grid grid-cols-2 gap-2"><button class="btn" @click="modal='newsNew'">اطلاعیه‌ی جدید</button><button class="btn alt hold" :class="holding=='wk'&&'on'" x-bind="H('wk',()=>sendWeekly())" :disabled="weekly==days[0].full" x-text="weekly==days[0].full?'خلاصه ارسال شد ✓':'نگه دارید: خلاصه‌ی هفتگی'"></button></div>
  <div x-show="tab<2" class="flex gap-2"><input type="search" class="card !rounded-2xl !py-3" aria-label="جستجوی دانش‌آموز" placeholder="🔍 جستجوی نام دانش‌آموز" x-model="q"><button class="btn shrink-0" x-show="tab==1" aria-label="دانش‌آموز جدید" @click="edit(-1)">＋</button></div>
- <div class="list flex-1 min-h-0 flex flex-col gap-2">
+ <div x-show="tab<4" class="list flex-1 min-h-0 flex flex-col gap-2">
   <template x-for="s in tab<2?found():[]" :key="tab+'-'+s.id">
    <div class="row">
     <button class="flex-1 text-right" @click="tab==0?openHist(s.id):edit(s.id)"><b x-text="s.name"></b><br><small class="m" x-text="'اتاق '+s.room+'، '+(s.susp?'تعلیق':tab==0&&onLeave(s.id)?'مرخصی':tab==1?(s.sms?'پیامک روشن':'پیامک خاموش'):isOut(s.id)?'🚶 خروج موقت':present(s.id)?'● حاضر از '+hm(last(s.id)[0]):'○ غایب')"></small></button>
@@ -189,6 +189,84 @@ textarea:focus{outline:0;border-color:var(--deep)}
     <button class="btn !py-1 text-xs" style="background:var(--bad)" x-show="canRetry(x)" @click="send(x)" x-text="x.st=='در حال ارسال'?'گیرکرده، ارسال دوباره':'ناموفق، ارسال دوباره'"></button>
    </div>
   </template>
+ </div>
+  <div x-show="tab==4" class="sup-rep-wrap flex-1 min-h-0 flex flex-col gap-2.5 overflow-y-auto pb-2">
+  <div class="print-only-sup">
+   <b class="text-base block">گزارش تردد پانسیون گلستان</b>
+   <small class="text-xs" x-text="supReport.rangeLabel"></small>
+  </div>
+  <div class="card p-3 grid gap-2 shrink-0 no-print-sup">
+   <div class="seg text-xs">
+    <template x-for="rg in [['day','روزانه'],['week','هفتگی'],['month','ماهانه']]">
+     <button :class="supRepFilter.range==rg[0]&&'on'" @click="supRepFilter.range=rg[0];loadSupReport()" x-text="rg[1]"></button>
+    </template>
+   </div>
+   <div class="grid grid-cols-2 gap-2">
+    <input type="date" class="!min-h-[2.3rem] !py-1 !text-xs" dir="ltr" aria-label="تاریخ" x-model="supRepFilter.date" @change="loadSupReport()">
+    <select class="!min-h-[2.3rem] !py-1 !text-xs" aria-label="اتاق" x-model="supRepFilter.room" @change="loadSupReport()">
+     <option value="">همه اتاق‌ها</option>
+     <option value="A">اتاق A</option>
+     <option value="B">اتاق B</option>
+     <option value="C">اتاق C</option>
+     <option value="D">اتاق D</option>
+    </select>
+   </div>
+   <select class="!min-h-[2.3rem] !py-1 !text-xs" aria-label="دانش‌آموز" x-model="supRepFilter.studentId" @change="loadSupReport()">
+    <option value="">همه‌ی دانش‌آموزان</option>
+    <template x-for="s in students" :key="'srf-'+s.id">
+     <option :value="s.id" x-text="s.name"></option>
+    </template>
+   </select>
+   <div class="grid grid-cols-2 gap-2">
+    <button class="btn alt !py-2 text-xs" @click="exportSupReportCsv()" :disabled="!(supReport.rows||[]).length">دانلود CSV</button>
+    <button class="btn !py-2 text-xs" @click="window.print()" :disabled="!(supReport.rows||[]).length">چاپ (A4)</button>
+   </div>
+  </div>
+
+  <div class="grid grid-cols-4 gap-1.5 shrink-0 text-center text-[11px]">
+   <div class="card p-2"><span class="m block">حاضر</span><b style="color:var(--deep)" x-text="fa(supReport.summary?.presentCount||0)"></b></div>
+   <div class="card p-2"><span class="m block">تأخیر</span><b style="color:#a16207" x-text="fa(supReport.summary?.lateCount||0)"></b></div>
+   <div class="card p-2"><span class="m block">مرخصی</span><b style="color:#556960" x-text="fa(supReport.summary?.leaveCount||0)"></b></div>
+   <div class="card p-2"><span class="m block">غایب</span><b style="color:var(--bad)" x-text="fa(supReport.summary?.absentCount||0)"></b></div>
+  </div>
+
+  <div class="card sup-rep-scroll overflow-x-auto shrink-0">
+   <div class="px-3 py-2 text-[11px] flex justify-between items-center border-b border-[#e3efe8]">
+    <b x-text="supReport.rangeLabel||'گزارش تردد'"></b>
+    <span class="m" x-show="supRepLoading">در حال بارگذاری...</span>
+   </div>
+   <table class="sup-rep-table w-full text-[11px] text-right">
+    <thead class="bg-[#f3f8f5] text-[var(--mute)]">
+     <tr>
+      <th class="p-2 whitespace-nowrap">تاریخ</th>
+      <th class="p-2 whitespace-nowrap">نام</th>
+      <th class="p-2 whitespace-nowrap">اتاق</th>
+      <th class="p-2 whitespace-nowrap">ورود</th>
+      <th class="p-2 whitespace-nowrap">خروج</th>
+      <th class="p-2 whitespace-nowrap">مدت</th>
+      <th class="p-2 whitespace-nowrap">وضعیت</th>
+     </tr>
+    </thead>
+    <tbody>
+     <template x-for="(row,idx) in supReport.rows||[]" :key="'sr-'+row.date+'-'+row.studentId+'-'+idx">
+      <tr class="border-t border-[#e8f0ec]">
+       <td class="p-2 whitespace-nowrap" x-text="row.jalaliDate"></td>
+       <td class="p-2 whitespace-nowrap font-bold" x-text="row.name"></td>
+       <td class="p-2 whitespace-nowrap" x-text="row.room"></td>
+       <td class="p-2 whitespace-nowrap" dir="ltr" x-text="row.in"></td>
+       <td class="p-2 whitespace-nowrap" dir="ltr" x-text="row.out"></td>
+       <td class="p-2 whitespace-nowrap" x-text="row.durationLabel"></td>
+       <td class="p-2 whitespace-nowrap">
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" :style="supRepBadgeStyle(row.status)" x-text="row.status"></span>
+       </td>
+      </tr>
+     </template>
+     <tr x-show="!supRepLoading&&!(supReport.rows||[]).length">
+      <td colspan="7" class="p-5 text-center m">رکوردی پیدا نشد.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
  </div>
  <nav class="seg text-[11px]"><template x-for="(n,i) in ['تردد','دانش‌آموزان','پیام‌ها','شهریه','گزارش']"><button class="px-1 whitespace-nowrap" :class="tab==i&&'on'" @click="tab=i;q='';if(i==4)loadSupReport()" x-text="n"></button></template></nav>
 </section>
@@ -458,7 +536,7 @@ function app(){
   sup:[['رضا قره‌تپه','09397791191','۷ تا ۱۷'],['باربد عربی','09923367500','۱۷ به بعد']],
   win:[[465,495],[600,630],[810,840],[885,900],[960,975],[1090,1110],[1215,1230],[1320,1320]],
   titles:{shifts:'ساعت شیفت مراقب‌ها',news:'اطلاعیه‌ها',newsNew:'اطلاعیه‌ی جدید',missing:'خروج ثبت نشده',today:'تردد امروز',login:'ورود والدین',rec:'ثبت تردد',hist:'سابقه‌ی تردد',fix:'جزئیات روز',hset:'تنظیمات',who:'ورود مراقب',pay:'شهریه',notes:'یادداشت مدیر',edit:'تنظیمات دانش‌آموز',late:'هنوز نیامده‌اند',plan:'برنامه‌ی امروز',call:'تماس',rules:'قوانین و حریم خصوصی'},
-  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,supRepLoading:false,supRepFilter:{range:'day',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'}),studentId:'',room:''},supReport:{rangeLabel:'',summary:{totalRows:0,presentCount:0,lateCount:0,leaveCount:0,absentCount:0,totalHours:0},rows:[]},tourActive:false,tourReplayPrompt:false,tourStep:0,tourSmsRules:[['#1f5c45','کد ورود','ارسال کد ۵ رقمی یک‌بارمصرف هنگام ورود والدین به پنل.'],['#2e8b68','ثبت ورود','بلافاصله پس از ثبت ورود دانش‌آموز توسط مراقب ارسال می‌شود.'],['#0f766e','ثبت خروج','بلافاصله پس از ثبت خروج دانش‌آموز از سالن ارسال می‌شود.'],['#b7791f','تأخیر','در صورت ورود دیرتر از ساعت مهلت (due) دانش‌آموز ارسال می‌گردد.'],['#b9382c','عدم حضور','اگر در روزهای غیرجمعه تا ساعت تعیین‌شده (absAt) حاضر نشود، خودکار ارسال می‌شود.'],['#334155','خلاصه هفتگی','گزارش مجموع روزها و ساعات حضور هفته با دکمه‌ی مدیریت ارسال می‌شود.']],tourSteps:[{icon:'🌿',title:'به پنل والدین پانسیون گلستان خوش آمدید',desc:'این تور کوتاه کمک می‌کند در کمتر از یک دقیقه با بخش‌های مهم پنل، نحوه پیگیری تردد و قوانین ارسال پیامک آشنا شوید.',target:''},{icon:'🕒',title:'وضعیت حضور و ساعت روزانه',desc:'روی این دایره می‌توانید برنامه اتاق دانش‌آموز، وضعیت فعلی (حاضر یا خارج از سالن) و زمان فعالیت بعدی را به‌صورت لحظه‌ای ببینید.',target:'[data-tour="dial"]'},{icon:'📩',title:'سیستم کامل پیامک‌ها (SMS)',desc:'برای شفافیت کامل، پیامک‌های سالن دقیقاً در این ۶ حالت به شماره‌ی ثبت‌شده‌ی والدین ارسال می‌شوند:',target:''},{icon:'📅',title:'تاریخچه حضور و غیاب',desc:'از دکمه‌ی «تردد» و بخش تاریخچه می‌توانید سابقه‌ی ورود، خروج و مجموع ساعات حضور هفتگی و ماهانه‌ی فرزندتان را مشاهده کنید.',target:'[data-tour="actions"]'},{icon:'📣',title:'اطلاعیه‌ها و یادداشت‌ها',desc:'پیام‌ها و اطلاعیه‌های مهم مدیریت یا مراقب‌ها در نوار اعلان بالای پنل نمایش داده می‌شوند تا هیچ خبر مهمی را از دست ندهید.',target:'[data-tour="news"]'},{icon:'💳',title:'شهریه، مهلت پرداخت و ارسال فیش',desc:'در صورت عدم تسویه تا روز سررسید ماهانه، دسترسی به گزارش‌ها به‌صورت فنی در سرور محدود می‌شود تا فیش پرداخت ارسال و تأیید گردد.',target:'[data-tour="actions"]'},{icon:'✅',title:'تایید نهایی و شروع استفاده',desc:'برای بستن تور آموزشی و ثبت اینکه با پنل و شرایط پیامک‌ها آشنا شده‌اید، دکمه‌ی زیر را حدود یک ثانیه نگه دارید.',target:''}],site:{brandTitle:'پانسیون هوشمند گلستان',brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',footerTitle:'سالن مطالعاتی گلستان',footerPhone:'09188696757',footerHours:'هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷',footerAddress:'گلستان',noticeBanner:''},isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
+  me:0,peek:false,zoom:null,z:1,role:'',v:0,saved:'',busy:false,serverMonth:'',serverDay:0,inflightTimeout:120,supRepLoading:false,supRepFilter:{range:'day',date:new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'}),studentId:'',room:''},supReport:{rangeLabel:'',summary:{totalRows:0,presentCount:0,lateCount:0,leaveCount:0,absentCount:0,totalHours:0},rows:[]},tourActive:false,tourReplayPrompt:false,tourStep:0,tourSmsRules:[['#1f5c45','کد ورود','برای ورود امن شما به پنل، یک پیامک کد ورود ارسال می‌شود.'],['#2e8b68','ثبت ورود','به محض ورود فرزندتان به سالن، پیامک اطلاع‌رسانی می‌گیرید.'],['#0f766e','ثبت خروج','به محض خروج فرزندتان از سالن، پیامک ارسال می‌شود.'],['#b7791f','تأخیر','اگر فرزندتان دیرتر از ساعت مقرر وارد شود، پیامک می‌گیرید.'],['#b9382c','عدم حضور','اگر به جز جمعه‌ها تا ساعت تعیین‌شده حاضر نشود، پیامک می‌آید.'],['#334155','خلاصه هفتگی','در پایان هفته، مجموع روزها و ساعت‌های حضور فرزندتان پیامک می‌شود.']],tourSteps:[{icon:'🌿',title:'به پنل والدین پانسیون گلستان خوش آمدید',desc:'این تور کوتاه کمک می‌کند در کمتر از یک دقیقه با بخش‌های مهم پنل، نحوه پیگیری تردد و قوانین ارسال پیامک آشنا شوید.',target:''},{icon:'🕒',title:'وضعیت حضور و ساعت روزانه',desc:'روی این دایره می‌توانید برنامه اتاق دانش‌آموز، وضعیت فعلی (حاضر یا خارج از سالن) و زمان فعالیت بعدی را به‌صورت لحظه‌ای ببینید.',target:'[data-tour="dial"]'},{icon:'📩',title:'زمان‌های ارسال پیامک',desc:'در این موقعیت‌ها برای شما پیامک ارسال می‌شود:',target:''},{icon:'📅',title:'تاریخچه حضور و غیاب',desc:'از دکمه‌ی «تردد» و بخش تاریخچه می‌توانید سابقه‌ی ورود، خروج و مجموع ساعات حضور هفتگی و ماهانه‌ی فرزندتان را مشاهده کنید.',target:'[data-tour="actions"]'},{icon:'📣',title:'اطلاعیه‌ها و یادداشت‌ها',desc:'پیام‌ها و اطلاعیه‌های مهم مدیریت یا مراقب‌ها در نوار اعلان بالای پنل نمایش داده می‌شوند تا هیچ خبر مهمی را از دست ندهید.',target:'[data-tour="news"]'},{icon:'💳',title:'شهریه، مهلت پرداخت و ارسال فیش',desc:'در صورت عدم تسویه تا روز سررسید ماهانه، دسترسی به گزارش‌ها به‌صورت فنی در سرور محدود می‌شود تا فیش پرداخت ارسال و تأیید گردد.',target:'[data-tour="actions"]'},{icon:'✅',title:'تایید نهایی و شروع استفاده',desc:'برای بستن تور آموزشی و ثبت اینکه با پنل و شرایط پیامک‌ها آشنا شده‌اید، دکمه‌ی زیر را حدود یک ثانیه نگه دارید.',target:''}],site:{brandTitle:'پانسیون هوشمند گلستان',brandSubtitle:'فرزندتان با آرامش درس می‌خواند و شما از ورود تا خروج او باخبرید.',footerTitle:'سالن مطالعاتی گلستان',footerPhone:'09188696757',footerHours:'هر روز همراه درس فرزندتان؛ جمعه‌ها ۹ تا ۱۷',footerAddress:'گلستان',noticeBanner:''},isStandalone:false,isMobile:false,isIOS:false,deferredPrompt:null,pwaDismissed:false,installHint:false,
 
   uid(){return 'c-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)},
   tehran(){const[h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'}).split(':');return h*60+ +m},
