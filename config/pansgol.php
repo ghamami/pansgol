@@ -11,5 +11,6 @@ return [
         'عدم حضور' => env('SMS_ABSENT'),
         'دیر آمدن' => env('SMS_LATE'),
         'خلاصه‌ی هفتگی' => env('SMS_WEEKLY'),
+        'یادآوری شهریه' => env('SMS_FEE_REMINDER'),
     ],
 ];

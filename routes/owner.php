@@ -293,6 +293,7 @@ Route::get('/api/owner/overview', function () use ($requireOwner, $safeSite, $en
         $supervisors = [
             ['id' => 0, 'name' => 'رضا قره‌تپه', 'phone' => '09397791191', 'minutes' => 0, 'shifts' => 0, 'active' => ($x['duty'] ?? null) === 0],
             ['id' => 1, 'name' => 'باربد عربی', 'phone' => '09923367500', 'minutes' => 0, 'shifts' => 0, 'active' => ($x['duty'] ?? null) === 1],
+            ['id' => 2, 'name' => 'آقای بشیری', 'phone' => '', 'minutes' => 0, 'shifts' => 0, 'active' => ($x['duty'] ?? null) === 2],
         ];
         foreach ($shiftLog as $sh) {
             if (!is_array($sh)) {
@@ -468,7 +469,7 @@ Route::post('/api/owner/site', function (Request $r) use ($requireOwner, $ownerD
 });
 $attendanceReportHandler = function (Request $r) {
     $guard = session('guard');
-    $isStaff = (bool) session('owner') || $guard === 0 || $guard === 1;
+    $isStaff = (bool) session('owner') || (is_int($guard) && $guard >= 0 && $guard <= 2);
     abort_unless($isStaff, 401, 'دسترسی به گزارش تردد فقط برای مدیریت و مراقب مجاز است.');
 
     $range = (string) $r->query('range', 'day');
