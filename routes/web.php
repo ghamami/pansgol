@@ -179,6 +179,20 @@ Route::put('/api/state', function (Request $r) use ($admin) {
         $old = array_column($d['data']['sms'] ?? [], null, 'id');
         $now = time();
         $sms = [];
+        $recentKeys = [];
+        foreach ($d['data']['sms'] ?? [] as $om) {
+            if (!is_array($om)) {
+                continue;
+            }
+            $ost = $om['st'] ?? '';
+            $isRecent = $ost === Sms::QUEUED_STATUS
+                || $ost === Sms::INFLIGHT_STATUS
+                || (isset($om['createdAt']) && ($now - (int) $om['createdAt']) < 180);
+            if ($isRecent) {
+                $rk = ($om['name'] ?? '') . '|' . ($om['type'] ?? '') . '|' . ($om['to'] ?? '') . '|' . ($om['at'] ?? '');
+                $recentKeys[$rk] = true;
+            }
+        }
 
         foreach ($new['data']['sms'] as $m) {
             if (!is_array($m)) {
@@ -186,8 +200,14 @@ Route::put('/api/state', function (Request $r) use ($admin) {
             }
             $prev = isset($m['id']) ? ($old[$m['id']] ?? null) : null;
             if (!$prev) {
+                $dk = ($m['name'] ?? '') . '|' . ($m['type'] ?? '') . '|' . ($m['to'] ?? '') . '|' . ($m['at'] ?? '');
+                if (isset($recentKeys[$dk])) {
+                    continue;
+                }
+                $recentKeys[$dk] = true;
                 $m['id'] ??= uniqid('', true);
                 $m['st'] = Sms::QUEUED_STATUS;
+                $m['createdAt'] = $now;
                 unset($m['startedAt']);
             } else {
                 $wantsRetry = ($m['st'] ?? '') === Sms::QUEUED_STATUS;
@@ -203,6 +223,9 @@ Route::put('/api/state', function (Request $r) use ($admin) {
                     }
                     if (isset($prev['sentTo'])) {
                         $m['sentTo'] = $prev['sentTo'];
+                    }
+                    if (isset($prev['createdAt'])) {
+                        $m['createdAt'] = $prev['createdAt'];
                     }
                 }
             }

@@ -82,7 +82,7 @@ class Sms
             $at = (int) ($m['at'] ?? 0);
             $time = sprintf('%02d:%02d', intdiv($at, 60), $at % 60);
             $args = isset($m['args']) && is_array($m['args']) ? $m['args'] : [(string) ($m['name'] ?? ''), $time];
-            $recipients = array_values(array_filter(array_map('trim', explode('، ', (string) ($m['to'] ?? '')))));
+            $recipients = array_values(array_unique(array_filter(array_map('trim', explode('، ', (string) ($m['to'] ?? ''))))));
             $alreadySent = isset($m['sentTo']) && is_array($m['sentTo']) ? $m['sentTo'] : [];
 
             $ok = !empty($recipients);
