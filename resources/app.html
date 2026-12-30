@@ -720,10 +720,11 @@ function app(){
    out?s.at(-1)[1]=t:s.push([t,null]);
    this.ov[this.sid+'-0']=s;
    const u=this.S();
-   if(!out&&s.length==1&&u.lateSms&&t>this.min(u.due)){
+   const sendLate=!out&&s.length==1&&u.lateSms&&t>this.min(u.due);
+   if(sendLate){
     this.sms.unshift({id:this.uid(),name:u.name,type:'دیر آمدن',to:this.nums(u).join('، '),at:t,st:'در صف'});
-   }
-   if(u.sms){
+    this.notify('ولی گرامی، '+u.name+' ساعت '+this.hm(t)+' با تأخیر وارد سالن شد.');
+   }else if(u.sms){
     this.sms.unshift({id:this.uid(),name:u.name,type:out?'خروج':'ورود',to:this.nums(u).join('، '),at:t,st:'در صف'});
     this.notify('ولی گرامی، '+u.name+' ساعت '+this.hm(t)+(out?' از سالن خارج شد.':' وارد سالن شد.'));
    }
