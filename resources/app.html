@@ -37,10 +37,10 @@ input,select{background:var(--soft);border:0;border-radius:.9rem;padding:.55rem 
 input:not([type=checkbox]),select{background:#fff;border:1.5px solid #cfe2d8;box-shadow:0 4px 12px -8px #1d6b4e66;min-height:2.9rem;font-size:16px;color:var(--ink)}
 input:not([type=checkbox]):focus,select:focus{outline:0;border-color:var(--deep);box-shadow:0 0 0 4px #2e8b6826}
 input[type=checkbox]{width:1.3rem;height:1.3rem;accent-color:var(--deep)}
-.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
 .hold:after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.32);transform:scaleX(0);transform-origin:right;transition:transform .15s;pointer-events:none}
 .hold.alt:after{background:rgba(46,139,104,.22)}
-.hold.on:after{transform:scaleX(1);transition:transform .85s linear}
+.hold.on:after{transform:scaleX(1);transition:transform 2s linear}
 .sheet{animation:up .42s cubic-bezier(.2,.9,.25,1.08);background:#f8fbf9;border-radius:2rem 2rem 1.5rem 1.5rem;box-shadow:0 -20px 50px -20px #0b2d1f66;max-height:92dvh;overflow-y:auto;gap:.9rem}
 .sheet label{display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:0;font-size:.75rem;color:var(--mute)}
 .sheet label.flex{flex-direction:row;align-items:center;background:#fff;border:1.5px solid #cfe2d8;border-radius:.9rem;padding:.7rem;font-size:.875rem;color:var(--ink)}
@@ -358,8 +358,8 @@ textarea:focus{outline:0;border-color:var(--deep)}
   <label class="flex justify-between">ارسال پیامک تردد<input type="checkbox" x-model="f.sms"></label>
   <label class="flex justify-between">تعلیق دانش‌آموز<input type="checkbox" x-model="f.susp"></label>
   <p x-show="err" x-text="err" style="color:var(--bad)"></p>
-  <button class="btn hold" :class="holding=='save'&&'on'" x-bind="H('save',()=>save())">نگه دارید: ذخیره</button>
-  <button type="button" class="btn hold mt-1" style="background:var(--bad);color:#fff" x-show="f&&f.id>=0" :class="holding=='delStudent'&&'on'" x-bind="H('delStudent',()=>delStudent())">نگه دارید: حذف دانش‌آموز</button>
+  <button type="button" class="btn" @click="openSaveConfirm()">ذخیره تغییرات</button>
+  <button type="button" class="btn mt-1" style="background:var(--bad);color:#fff" x-show="f&&f.id>=0" @click="openDelConfirm()">حذف دانش‌آموز</button>
  </div></template>
 
  <template x-if="modal=='late'"><div class="list flex flex-col gap-2 max-h-[65dvh]">
@@ -381,7 +381,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
   <div class="seg"><button :class="toAll&&'on'" @click="toAll=true">همه</button><button :class="!toAll&&'on'" @click="toAll=false" x-text="'انتخابی ('+fa(picked.length)+')'"></button></div>
   <div x-show="!toAll" class="grid gap-2"><input type="search" aria-label="جستجو" placeholder="جستجوی نام" x-model="nq">
    <div class="list flex flex-col gap-2 max-h-48"><template x-for="x in students.filter(x=>x.name.includes(nq.trim()))" :key="x.id"><label class="row !flex-row"><span x-text="x.name"></span><input type="checkbox" :value="x.id" x-model="picked"></label></template></div></div>
-  <button class="btn hold" :class="holding=='nw'&&'on'" x-bind="H('nw',()=>addNews())">نگه دارید: انتشار</button>
+  <button type="button" class="btn" @click="openNewsConfirm()">انتشار اطلاعیه</button>
  </div></template>
 
  <template x-if="modal=='missing'"><div class="list flex flex-col gap-2 max-h-[60dvh]"><template x-for="x in missing()" :key="x.s.id"><button class="row" @click="openMissing(x)"><b x-text="x.s.name"></b><small x-text="days[x.d].full"></small></button></template></div></template>
@@ -401,7 +401,7 @@ textarea:focus{outline:0;border-color:var(--deep)}
    <small class="m" x-show="payOf(sid,m)" x-text="payOf(sid,m)?.at"></small>
    <img x-show="payOf(sid,m)?.img" :src="payOf(sid,m)?.img||null" alt="فیش واریزی" class="max-h-40 mx-auto rounded-xl" @click="zoom=payOf(sid,m).img;z=1">
    <label x-show="view=='parent'&&!payOf(sid,m)?.ok">عکس فیش واریزی<input type="file" accept="image/*" @change="upload($event,m)"></label>
-   <button class="btn hold" x-show="view=='admin'&&!payOf(sid,m)?.ok" :class="holding==m&&'on'" x-bind="H(m,()=>approve(m))">نگه دارید: تأیید پرداخت</button>
+   <button type="button" class="btn" x-show="view=='admin'&&!payOf(sid,m)?.ok" @click="openApproveConfirm(m)">تأیید پرداخت</button>
   </div></template></div></div></template>
 
  <template x-if="modal=='plan'"><div>
@@ -490,6 +490,57 @@ textarea:focus{outline:0;border-color:var(--deep)}
    <button class="btn alt !py-2.5 text-xs shrink-0" x-show="tourStep>0" @click="tourPrev()">قبلی</button>
    <button class="btn flex-1 !py-2.5 text-xs" x-show="tourStep<tourSteps.length-1" @click="tourNext()">بعدی</button>
    <button class="btn hold flex-1 !py-3 text-xs" x-show="tourStep==tourSteps.length-1" :class="holding=='tour'&&'on'" x-bind="H('tour',()=>finishTour())">نگه دارید: متوجه شدم و تایید می‌کنم</button>
+  </div>
+ </div>
+</div>
+<!-- Pre-Action Confirmation Modal (frontend-only, 2s hold) -->
+<div x-show="cf" x-cloak style="display:none;position:fixed;inset:0;z-index:95;background:rgba(15,35,28,.48);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px" :style="cf?'display:flex':'display:none'" @click.self="closeCf()">
+ <div class="card w-full max-w-sm p-4 grid gap-3 shadow-xl max-h-[85dvh] overflow-y-auto" role="dialog" aria-modal="true" style="border:1px solid #d5e6dc">
+  <div class="flex items-start justify-between gap-2">
+   <div class="min-w-0">
+    <b class="text-sm block" x-text="cf?.title"></b>
+    <small class="m block mt-0.5" x-show="cf?.subtitle" x-text="cf?.subtitle"></small>
+   </div>
+   <button type="button" class="btn alt !py-1 !px-2.5 text-xs shrink-0" @click="closeCf()" aria-label="بستن">×</button>
+  </div>
+
+  <template x-if="cf?.notice">
+   <div class="rounded-xl p-3 text-xs leading-6" :style="cf?.danger?'background:#fef2f2;border:1px solid #fecaca;color:#991b1b':'background:#f2f8f5;border:1px solid #cce3d6;color:#1f5c45'" x-text="cf.notice"></div>
+  </template>
+
+  <template x-if="cf?.preview">
+   <div class="rounded-xl p-3 text-xs leading-6 whitespace-pre-wrap" style="background:#f8fbf9;border:1px solid #dcebe2;color:#1f2f28" x-text="cf.preview"></div>
+  </template>
+
+  <template x-if="cf?.changes && cf.changes.length">
+   <div class="grid gap-1.5 text-xs">
+    <template x-for="(ch,ci) in cf.changes" :key="'cfch-'+ci">
+     <div class="rounded-xl p-2.5 grid gap-1" style="background:#f6faf8;border:1px solid #dcebe2">
+      <b class="text-[11px]" style="color:#1f5c45" x-text="ch.label"></b>
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+       <span class="px-2 py-0.5 rounded-lg" style="background:#fef2f2;color:#991b1b" x-text="ch.before"></span>
+       <span class="m">←</span>
+       <span class="px-2 py-0.5 rounded-lg font-bold" style="background:#e7f6ee;color:#16533c" x-text="ch.after"></span>
+      </div>
+     </div>
+    </template>
+   </div>
+  </template>
+
+  <template x-if="cf?.stats && cf.stats.length">
+   <div class="grid grid-cols-2 gap-2 text-center text-xs">
+    <template x-for="(st,si) in cf.stats" :key="'cfst-'+si">
+     <div class="rounded-xl p-2" style="background:#f2f8f5;border:1px solid #d5e6dc">
+      <small class="m block text-[10px]" x-text="st[0]"></small>
+      <b class="text-sm" style="color:#1f5c45" x-text="st[1]"></b>
+     </div>
+    </template>
+   </div>
+  </template>
+
+  <div class="flex gap-2 pt-1">
+   <button type="button" class="btn alt flex-1 !py-2.5 text-xs" @click="closeCf()" x-text="cf?.empty?'بستن':'انصراف'"></button>
+   <button type="button" x-show="!cf?.empty" class="btn hold flex-[1.5] !py-2.5 text-xs" :style="cf?.danger?'background:var(--bad);color:#fff':''" :class="holding=='cfOk'&&'on'" x-bind="H('cfOk',()=>runCf())" x-text="cf?.okText||'نگه دارید: تأیید'"></button>
   </div>
  </div>
 </div>
@@ -769,7 +820,84 @@ function app(){
    this.sync();
    this.notify(nm?'دانش‌آموز «'+nm+'» حذف شد.':'دانش‌آموز حذف شد.');
   },
-  H(k,fn){let done=false;const go=e=>{if(e&&e.currentTarget&&e.pointerId!=null&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}if(e&&e.cancelable&&e.type!=='keydown'&&e.type!=='touchstart')e.preventDefault();if(this.holding===k)return;done=false;clearTimeout(this.timer);this.holding=k;this.timer=setTimeout(()=>{done=true;this.holding='';try{navigator.vibrate?.(25)}catch(_){};fn()},850);},stop=e=>{if(e&&e.type==='pointerleave'&&e.pointerType!=='mouse')return;if(e&&e.currentTarget&&e.pointerId!=null&&e.currentTarget.releasePointerCapture){try{e.currentTarget.releasePointerCapture(e.pointerId)}catch(_){}}if(done){done=false;return;}clearTimeout(this.timer);if(this.holding===k)this.holding='';};return{'@pointerdown':go,'@pointerup':stop,'@pointerleave':stop,'@pointercancel':stop,'@touchstart':go,'@touchend':stop,'@touchcancel':stop,'@keydown.enter.prevent':e=>e.repeat||go(e),'@keyup.enter':stop,'@contextmenu.prevent':()=>{},'@dragstart.prevent':()=>{},'@selectstart.prevent':()=>{}};},
+  cf:null,
+  openCf(cfg){this.holding='';clearTimeout(this.timer);this.cf=cfg},
+  closeCf(){this.holding='';clearTimeout(this.timer);this.cf=null},
+  runCf(){const fn=this.cf?.action;this.cf=null;if(typeof fn=='function')fn()},
+  fmtBool(v){return v?'روشن':'خاموش'},
+  fmtPhones(arr){const list=[...new Set((arr||[]).filter(Boolean))];return list.length?list.join('، '):'—'},
+  openSaveConfirm(){
+   const f={...this.f,payDay:Math.min(29,Math.max(1,Math.round(this.f.payDay)||5)),more:(this.f.more||[]).filter(n=>/^09\d{9}$/.test(n))};
+   if(!f.name.trim()||!/^09\d{9}$/.test(f.phone)){this.err='نام و موبایل ۱۱ رقمی (رقم انگلیسی) را وارد کنید.';return}
+   this.err='';
+   if(f.id<0){
+    const changes=[
+     {label:'نام',before:'—',after:f.name.trim()},
+     {label:'موبایل والدین',before:'—',after:f.phone},
+     {label:'اتاق',before:'—',after:f.room||'A'},
+     {label:'مهلت ورود / عدم حضور',before:'—',after:(f.due||'—')+' / '+(f.absAt||'—')},
+     {label:'مهلت شهریه',before:'—',after:this.fa(f.payDay)+'م ماه'}
+    ];
+    if((f.more||[]).length)changes.push({label:'شماره‌های اضافه',before:'—',after:this.fmtPhones(f.more)});
+    if(f.fee!==undefined&&f.fee!==null&&String(f.fee).trim()!=='')changes.push({label:'شهریه اختصاصی',before:'—',after:String(f.fee)});
+    this.openCf({title:'تأیید ثبت دانش‌آموز جدید',subtitle:f.name.trim(),changes,okText:'نگه دارید: تأیید و ثبت',action:()=>this.save()});
+    return;
+   }
+   const prev=this.students.find(s=>s.id==f.id);
+   if(!prev){this.save();return}
+   const changes=[];
+   const pushDiff=(label,b,a)=>{if(String(b??'')!==String(a??''))changes.push({label,before:String(b??'—'),after:String(a??'—')})};
+   pushDiff('نام',(prev.name||'').trim(),f.name.trim());
+   pushDiff('موبایل والدین',prev.phone||'',f.phone);
+   const pm=this.fmtPhones(prev.more),nm=this.fmtPhones(f.more);
+   if(pm!==nm)changes.push({label:'شماره‌های اضافه',before:pm,after:nm});
+   pushDiff('اتاق',prev.room||'A',f.room||'A');
+   pushDiff('مهلت ورود',prev.due||'—',f.due||'—');
+   pushDiff('پیامک عدم حضور',prev.absAt||'—',f.absAt||'—');
+   pushDiff('مهلت شهریه',this.fa(Math.min(29,Math.max(1,Math.round(prev.payDay)||5)))+'م ماه',this.fa(f.payDay)+'م ماه');
+   if(prev.fee!==undefined||f.fee!==undefined)pushDiff('شهریه اختصاصی',prev.fee??'—',f.fee??'—');
+   if(!!prev.lateSms!==!!f.lateSms)changes.push({label:'پیامک دیر آمدن',before:this.fmtBool(!!prev.lateSms),after:this.fmtBool(!!f.lateSms)});
+   if(!!prev.sms!==!!f.sms)changes.push({label:'ارسال پیامک تردد',before:this.fmtBool(!!prev.sms),after:this.fmtBool(!!f.sms)});
+   if(!!prev.susp!==!!f.susp)changes.push({label:'وضعیت تعلیق',before:prev.susp?'تعلیق':'فعال',after:f.susp?'تعلیق':'فعال'});
+   if(!changes.length){
+    this.openCf({title:'ویرایش دانش‌آموز',subtitle:prev.name||'',notice:'تغییری انجام نشده است.',empty:true});
+    return;
+   }
+   this.openCf({title:'تأیید تغییرات دانش‌آموز',subtitle:prev.name||'',changes,okText:'نگه دارید: تأیید و ذخیره',action:()=>this.save()});
+  },
+  openDelConfirm(){
+   const id=this.f?.id;
+   if(id==null||id<0)return;
+   const nm=(this.students.find(s=>s.id==id)?.name||'').trim()||'دانش‌آموز';
+   this.openCf({title:'تأیید حذف دانش‌آموز',subtitle:nm,danger:true,notice:'دانش‌آموز «'+nm+'» از فهرست فعال سالن حذف می‌شود. برای جلوگیری از حذف تصادفی، دکمه زیر را ۲ ثانیه نگه دارید.',okText:'نگه دارید: حذف قطعی',action:()=>this.delStudent()});
+  },
+  openNewsConfirm(){
+   const txt=(this.newsText||'').trim();
+   if(!txt||(!this.toAll&&!this.picked.length)){this.notify('متن اطلاعیه و گیرندگان را مشخص کنید.');return}
+   const targets=this.toAll?this.students:this.students.filter(x=>this.picked.map(Number).includes(Number(x.id)));
+   const phones=new Set();
+   targets.forEach(s=>this.nums(s).forEach(ph=>{if(ph)phones.add(ph)}));
+   this.openCf({
+    title:'تأیید انتشار اطلاعیه',
+    subtitle:this.toAll?'ارسال به همه‌ی دانش‌آموزان':'ارسال به دانش‌آموزان انتخاب‌شده',
+    preview:txt,
+    stats:[['تعداد دانش‌آموز',this.fa(targets.length)+' نفر'],['شماره‌ی والدین یکتا',this.fa(phones.size)+' شماره']],
+    okText:'نگه دارید: تأیید و انتشار',
+    action:()=>this.addNews()
+   });
+  },
+  openApproveConfirm(m){
+   const u=this.S?.()||{};
+   const feeInfo=typeof this.feeText=='function'&&this.feeText()?(' · مبلغ: '+this.feeText()):'';
+   this.openCf({
+    title:'تأیید پرداخت شهریه',
+    subtitle:(u.name||'دانش‌آموز')+' — '+m,
+    notice:'پرداخت ماه «'+m+'» برای «'+(u.name||'')+'» تأیید شود؟'+feeInfo,
+    okText:'نگه دارید: تأیید پرداخت',
+    action:()=>this.approve(m)
+   });
+  },
+  H(k,fn){let done=false;const go=e=>{if(e&&e.currentTarget&&e.pointerId!=null&&e.currentTarget.setPointerCapture){try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}if(this.holding===k)return;done=false;clearTimeout(this.timer);this.holding=k;this.timer=setTimeout(()=>{done=true;this.holding='';try{navigator.vibrate?.(25)}catch(_){}fn()},2000)},stop=()=>{if(done){done=false;return}clearTimeout(this.timer);if(this.holding===k)this.holding=''};return{'@pointerdown':go,'@pointerup':stop,'@pointerleave':stop,'@pointercancel':stop,'@touchstart':go,'@touchend':stop,'@touchcancel':stop,'@keydown.enter.prevent':e=>e.repeat||go(e),'@keyup.enter':stop,'@contextmenu.prevent':()=>{}}},
 
   keys(o,sep,toIso){const r={};for(const[k,v]of Object.entries(o||{})){const i=k.indexOf(sep),a=k.slice(0,i),b=k.slice(i+1),n=toIso?this.days[b]?.iso:this.days.findIndex(d=>d.iso==b);if(n!==undefined&&n!==-1)r[a+sep+n]=v}return r},
   pack(){const iso=x=>({...x,d:this.days[x.d]?.iso||this.days[0].iso});return{students:this.students,ov:this.keys(this.ov,'-',1),temp:this.keys(this.temp,':',1),notes:this.keys(this.notes,':',1),leave:this.leave,news:this.news.map(iso),shiftLog:this.shiftLog.map(iso),pay:this.pay,chips:this.chips,tpl:this.tpl,set:this.set,duty:this.duty,weekly:this.weekly,sms:this.sms}},
