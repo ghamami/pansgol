@@ -1,12 +1,15 @@
-const CACHE_NAME = 'pansgol-static-v1';
+const CACHE_NAME = 'pansgol-static-v3';
 const STATIC_ASSETS = [
-  '/manifest.webmanifest',
   '/favicon.ico',
   '/favicon-32x32.png',
   '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png',
+  '/vendor/tailwindcss.js',
+  '/vendor/axios.min.js',
+  '/vendor/alpine.min.js',
+  '/vendor/vazirmatn/vazirmatn.css',
 ];
 
 self.addEventListener('install', (event) => {
@@ -35,13 +38,29 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
 
-  // Never cache cross-origin or dynamic API/auth requests
+  // Never cache cross-origin or dynamic API/auth/assetlinks requests
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
   if (url.pathname.startsWith('/.well-known/')) return;
 
-  // Cache-first only for static icons and manifest
-  if (STATIC_ASSETS.includes(url.pathname)) {
+  // Network-first for manifest so PWA icon/name updates propagate immediately
+  if (url.pathname === '/manifest.webmanifest') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Cache-first for static icons and local /vendor/* assets
+  if (STATIC_ASSETS.includes(url.pathname) || url.pathname.startsWith('/vendor/')) {
     event.respondWith(
       caches.match(req).then((cached) => cached || fetch(req).then((res) => {
         if (res && res.ok) {
